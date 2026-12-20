@@ -29,111 +29,63 @@ export default function SmoothScrollProvider() {
 
     const mm = gsap.matchMedia();
 
-    // Desktop (>= 781px): crisp centered A in 100svh -> tight scroll pin (+=75%) glides A right & reveals Hero copy
-    mm.add('(min-width: 781px)', () => {
-      const heroSection = document.querySelector('.intro');
-      const heroArt = document.querySelector('.intro .hero-art');
-      const heroCopy = document.querySelector('.intro .intro-copy');
-      const scrollCue = document.querySelector('.intro .hero-scroll-cue');
-      const introTag = document.querySelector('.intro .hero-intro-tag');
+    // Let tall cards scroll far enough to expose their last line before pinning.
+    const sizes = new ResizeObserver(entries => {
+      for (const {target} of entries) {
+        target.style.setProperty('--card-height',target.offsetHeight+'px');
+      }
+    });
+    const stackCtx = gsap.context(() => {
+      const pairs = [
 
-      if (!heroSection || !heroArt || !heroCopy) return;
+        ['#como-funciona', '.ag-why-section', 0.96, 0.36],
+        ['.ag-why-section', '.brand-foot', 0.94, 0.32],
+      ];
 
-      const centerOffsetX = () => -Math.max(0, (window.innerWidth - heroArt.offsetWidth) / 2);
+      pairs.forEach(([prevSel, nextSel, targetScale, targetOpacity]) => {
+        const prevEl = document.querySelector(prevSel);
+        const nextEl = document.querySelector(nextSel);
+        if (!prevEl || !nextEl) return;
 
-      gsap.set(heroArt, {
-        x: centerOffsetX,
-        y: 0,
-        scale: 1.05,
-        transformOrigin: 'right center',
-      });
-      gsap.set(heroCopy, {
-        opacity: 0,
-        x: -36,
-        pointerEvents: 'none',
-      });
-
-      const tl = gsap.timeline({
-        scrollTrigger: {
-          trigger: heroSection,
-          start: 'top top',
-          end: '+=68%',
-          pin: true,
-          scrub: 0.5,
-          anticipatePin: 1,
-          invalidateOnRefresh: true,
-          onUpdate: (self) => {
-            heroSection.dataset.progress = String(self.progress.toFixed(4));
+        gsap.to(prevEl, {
+          scale: targetScale,
+          opacity: targetOpacity,
+          transformOrigin: 'center bottom',
+          ease: 'none',
+          scrollTrigger: {
+            trigger: nextEl,
+            start: 'top bottom',
+            end: 'top 15%',
+            scrub: 0.45,
           },
-        },
+        });
       });
 
-      if (scrollCue) {
-        tl.to(scrollCue, { opacity: 0, y: 10, duration: 0.22, ease: 'power2.out' }, 0);
-      }
-      if (introTag) {
-        tl.to(introTag, { opacity: 0, y: -12, duration: 0.22, ease: 'power2.out' }, 0);
-      }
-
-      tl.to(
-        heroArt,
-        {
-          x: 0,
-          y: 0,
+      const clayCards = gsap.utils.toArray('.ag-clay-card');
+      clayCards.forEach((card, idx) => {
+        sizes.observe(card);
+        const photo = card.querySelector('.ag-clay-media');
+        gsap.fromTo(photo, { y: 18, scale: .965 }, {
+          y: -3, scale: 1, ease: 'power1.out',
+          scrollTrigger: {
+            trigger: card, start: 'top bottom', end: 'top 14%', scrub: .55,
+          },
+        });
+        const nextCard = clayCards[idx + 1];
+        if (!nextCard) return;
+        gsap.to(card, {
           scale: 0.96,
-          duration: 0.65,
-          ease: 'power2.inOut',
-        },
-        0.04
-      ).to(
-        heroCopy,
-        {
-          opacity: 1,
-          x: 0,
-          pointerEvents: 'auto',
-          duration: 0.55,
-          ease: 'power3.out',
-        },
-        0.22
-      );
-    });
-
-    // Mobile (<= 780px): 100svh pinned Hero
-    mm.add('(max-width: 780px)', () => {
-      const heroSection = document.querySelector('.intro');
-      const heroArt = document.querySelector('.intro .hero-art');
-      const heroCopy = document.querySelector('.intro .intro-copy');
-      const scrollCue = document.querySelector('.intro .hero-scroll-cue');
-      const introTag = document.querySelector('.intro .hero-intro-tag');
-
-      if (!heroSection || !heroArt || !heroCopy) return;
-
-      gsap.set(heroArt, { y: -70, scale: 1.04 });
-      gsap.set(heroCopy, { opacity: 0, y: 24, pointerEvents: 'none' });
-
-      const tl = gsap.timeline({
-        scrollTrigger: {
-          trigger: heroSection,
-          start: 'top top',
-          end: '+=65%',
-          pin: true,
-          scrub: 0.55,
-          anticipatePin: 1,
-          invalidateOnRefresh: true,
-        },
+          ease: 'none',
+          scrollTrigger: {
+            trigger: nextCard,
+            start: 'top 80%',
+            end: 'top 18%',
+            scrub: 0.4,
+          },
+        });
       });
-
-      if (scrollCue) tl.to(scrollCue, { opacity: 0, y: 8, duration: 0.2 }, 0);
-      if (introTag) tl.to(introTag, { opacity: 0, y: -8, duration: 0.2 }, 0);
-
-      tl.to(heroArt, { y: 0, scale: 1, duration: 0.6, ease: 'power2.inOut' }, 0.04).to(
-        heroCopy,
-        { opacity: 1, y: 0, pointerEvents: 'auto', duration: 0.55, ease: 'power3.out' },
-        0.2
-      );
     });
 
-    // Editorial image parallax + staggered deliverables lift
     const revealCtx = gsap.context(() => {
       gsap.utils.toArray('[data-parallax]').forEach((el) => {
         gsap.fromTo(
@@ -183,7 +135,6 @@ export default function SmoothScrollProvider() {
       });
     });
 
-    // Subtle magnetic pull on CTA buttons
     const magnetCleanups = [];
     document.querySelectorAll('[data-magnetic]').forEach((btn) => {
       const onMove = (e) => {
@@ -208,6 +159,8 @@ export default function SmoothScrollProvider() {
     return () => {
       magnetCleanups.forEach((fn) => fn());
       revealCtx.revert();
+      sizes.disconnect();
+      stackCtx.revert();
       mm.revert();
       gsap.ticker.remove(raf);
       lenis.off('scroll', onScroll);

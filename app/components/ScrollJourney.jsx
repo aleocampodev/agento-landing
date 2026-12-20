@@ -6,45 +6,38 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
 const COPY = {
   greenfield: {
-    s1k: 'Tu web y tu marca',
-    s1t: 'Que entiendan qué vendes en cinco segundos',
-    s1p: 'Armamos tu marca y una página donde la gente ve precios claros y pide cotización sin escribir tres veces lo mismo.',
-    s2k: 'Donde ya te buscan',
-    s2t: 'Redes sociales y Google apuntando al mismo lugar',
-    s2p: 'Instagram, TikTok, Facebook y Google conectados para saber qué publicación o búsqueda sí trajo pedidos.',
-    s3k: 'Respuesta en WhatsApp',
-    s3t: 'Contesta a las diez de la noche o a una nota de voz',
-    s3p: 'Quien pregunta recibe precio, disponibilidad o link de pago al instante, sin esperar al día siguiente.',
-    s4k: 'Nada se queda en visto',
-    s4t: 'Si alguien no volvió a escribir, le recordamos a tiempo',
-    s4p: 'Hacemos seguimiento a cotizaciones pendientes y cada semana ves qué frenó a quienes no compraron.',
+    s1k: 'La oferta',
+    s1t: 'Tu oferta, clara y lista para elegir.',
+    s1p: 'Precio claro. Cotización en un toque.',
+    s2k: 'El descubrimiento',
+    s2t: 'Te encuentran donde ya buscan.',
+    s2p: 'Cada canal lleva al mismo siguiente paso.',
+    s3k: 'La conversación',
+    s3t: 'De “me interesa” a una decisión.',
+    s3p: 'La respuesta llega con contexto y opciones.',
+    s4k: 'El aprendizaje',
+    s4t: 'Cada venta afina lo que viene.',
+    s4p: 'Las consultas revelan qué destacar después.',
   },
   growth: {
-    s1k: 'Sobre tu marca actual',
-    s1t: 'Sumamos ventas sin tirar tu marca a la basura',
-    s1p: 'Nos conectamos sobre tu web o perfil actual para que cada visita pueda cotizar en segundos.',
-    s2k: 'Donde ya te buscan',
-    s2t: 'Mide qué canal sí paga las cuentas',
-    s2p: 'Instagram, TikTok, Facebook y Google conectados al mismo punto para dejar de adivinar de dónde vienen los clientes.',
-    s3k: 'Respuesta en WhatsApp',
-    s3t: 'Adiós a responder cuatro horas tarde',
-    s3p: 'Atendemos texto, notas de voz y fotos 24/7 con tus precios aprobados, agenda y link de abono.',
-    s4k: 'Nada se queda en visto',
-    s4t: 'Recupera cotizaciones que hoy se enfrían',
-    s4p: 'Recordatorios automáticos a chats abiertos y un resumen semanal con las dudas reales de tus clientes.',
+    s1k: 'Tu oferta actual',
+    s1t: 'Lo que ya haces, más fácil de elegir.',
+    s1p: 'Tu marca sigue. El camino se vuelve más simple.',
+    s2k: 'El descubrimiento',
+    s2t: 'Descubre qué canal trae intención.',
+    s2p: 'Redes y buscadores conectados a resultados.',
+    s3k: 'La conversación',
+    s3t: 'Responde con el contexto a la mano.',
+    s3p: 'Precio, disponibilidad y próximo paso juntos.',
+    s4k: 'El aprendizaje',
+    s4t: 'Cada venta afina lo que viene.',
+    s4p: 'Las consultas revelan qué destacar después.',
   },
 };
-
-const QUOTES = [
-  { id: 'zero', label: 'Empiezo desde cero', time: 'En días', ref: 'Marca, web y WhatsApp listos' },
-  { id: 'brand', label: 'Ya tengo marca', time: '48 horas', ref: 'Cotizador + WhatsApp sobre tu marca' },
-  { id: 'full', label: 'Con agenda y cobro', time: '1 semana', ref: 'Cotización, reserva y seguimiento' },
-];
 
 export default function ScrollJourney() {
   const [mode, setMode] = useState('greenfield');
   const [comparePct, setComparePct] = useState(50);
-  const [quoteIdx, setQuoteIdx] = useState(0);
 
   const stageRef = useRef(null);
   const pathRef = useRef(null);
@@ -71,6 +64,13 @@ export default function ScrollJourney() {
           start: 'top 75%',
           end: 'bottom 70%',
           scrub: 0.55,
+          onRefresh: () => {
+            const {width,height} = head.ownerSVGElement.getBoundingClientRect();
+            if (!width || !height) return;
+            const radius = Math.min(11,Math.max(6,width*.0085));
+            head.setAttribute('rx',String(radius*1000/width));
+            head.setAttribute('ry',String(radius*1540/height));
+          },
           onUpdate: (self) => {
             const p = self.progress;
             path.style.strokeDashoffset = `${len * (1 - p)}`;
@@ -100,7 +100,6 @@ export default function ScrollJourney() {
         });
       }
 
-      // Station 1 stays immediately visible (no empty gap!); Stations 2-4 animate in early
       gsap.utils.toArray('.ag-station').forEach((st, idx) => {
         if (idx === 0) {
           st.classList.add('is-lit');
@@ -139,7 +138,6 @@ export default function ScrollJourney() {
   }, []);
 
   const copy = COPY[mode];
-  const currentQuote = QUOTES[quoteIdx];
 
   const handleCompareMove = (e) => {
     const r = e.currentTarget.getBoundingClientRect();
@@ -148,7 +146,7 @@ export default function ScrollJourney() {
   };
 
   return (
-    <div className="ag-journey" id="como-funciona">
+    <div className="ag-journey">
       <div className="shell ag-journey-controls">
         <div className="ag-mode-switch" role="group" aria-label="Punto de partida">
           <button
@@ -206,33 +204,32 @@ export default function ScrollJourney() {
             strokeWidth="4.5"
             strokeLinecap="round"
           />
-          <circle ref={headRef} cx="500" cy="16" r="8.5" fill="#00c4d4" />
+          <ellipse ref={headRef} data-journey-head="" cx="500" cy="16" rx="8.5" ry="8.5" fill="#00c4d4" />
         </svg>
 
         <div className="shell ag-stations">
-          {/* Parada 01 */}
+          {/* Parada 01: Comparador visual minimalista */}
           <article className="ag-station">
             <div className="ag-st-copy">
               <div className="ag-st-num">
                 <i /> 01 · {copy.s1k}
               </div>
               <h3>{copy.s1t}</h3>
-              <p>{copy.s1p}</p>
+              <p className="ag-st-support">{copy.s1p}</p>
             </div>
             <div className="ag-st-demo">
-              <div className="ag-compare-hint">Mueve el cursor para comparar</div>
               <div
                 className="ag-compare"
                 onPointerMove={handleCompareMove}
                 role="region"
-                aria-label="Comparador página tradicional frente a Agento"
+                aria-label="Comparador visual: sin Agento frente a con Agento"
               >
                 <div className="ag-compare-side ag-side-old">
-                  <span className="ag-chip ag-chip-bad">Página común</span>
-                  <div className="ag-mock-box">
-                    <strong>Formulario de contacto</strong>
-                    <span>«Déjanos tu correo...»</span>
-                    <small>Sin precios · Nadie responde</small>
+                  <span className="ag-chip ag-chip-bad">Sin Agento</span>
+                  <div className="ag-ui-wire" aria-hidden="true">
+                    <span className="ag-wire-bar w-70" />
+                    <span className="ag-wire-bar w-90" />
+                    <span className="ag-wire-btn">Sin precio</span>
                   </div>
                 </div>
                 <div
@@ -240,10 +237,9 @@ export default function ScrollJourney() {
                   style={{ clipPath: `inset(0 0 0 ${comparePct}%)` }}
                 >
                   <span className="ag-chip ag-chip-good">Con Agento</span>
-                  <div className="ag-mock-box">
-                    <strong>Precios claros + Cotizador</strong>
-                    <span>Total estimado en COP</span>
-                    <small>Pasa a WhatsApp listo ✓</small>
+                  <div className="ag-ui-live">
+                    <strong>$180.000 COP</strong>
+                    <span className="ag-live-btn">Cotizar →</span>
                   </div>
                 </div>
                 <div
@@ -255,18 +251,17 @@ export default function ScrollJourney() {
             </div>
           </article>
 
-          {/* Parada 02: Logos reales */}
+          {/* Parada 02: Logos reales limpios */}
           <article className="ag-station is-flip">
             <div className="ag-st-copy">
               <div className="ag-st-num">
                 <i /> 02 · {copy.s2k}
               </div>
               <h3>{copy.s2t}</h3>
-              <p>{copy.s2p}</p>
+              <p className="ag-st-support">{copy.s2p}</p>
             </div>
             <div className="ag-st-demo">
               <div className="ag-channels-card">
-                <div className="ag-card-kicker">Tus canales conectados</div>
                 <div className="ag-brand-grid">
                   <div className="ag-brand-tile">
                     <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -330,42 +325,21 @@ export default function ScrollJourney() {
                   </div>
                 </div>
                 <div className="ag-channel-trace">
-                  <div>
-                    <small>Sabes de dónde vino cada cliente</small>
-                    <strong>Instagram o Google → Pedido</strong>
-                  </div>
+                  <strong>IG · Google → Pedido</strong>
                   <span className="ag-trace-badge">Medido ✓</span>
                 </div>
               </div>
             </div>
           </article>
 
-          {/* Parada 03: WhatsApp */}
+          {/* Parada 03: WhatsApp visual y ultra-corto */}
           <article className="ag-station">
             <div className="ag-st-copy">
               <div className="ag-st-num">
                 <i /> 03 · {copy.s3k}
               </div>
               <h3>{copy.s3t}</h3>
-              <p>{copy.s3p}</p>
-              <div className="ag-mini-quoter">
-                <div className="ag-q-opts">
-                  {QUOTES.map((q, idx) => (
-                    <button
-                      key={q.id}
-                      type="button"
-                      className={idx === quoteIdx ? 'is-sel' : ''}
-                      onClick={() => setQuoteIdx(idx)}
-                    >
-                      {q.label}
-                    </button>
-                  ))}
-                </div>
-                <div className="ag-q-res">
-                  <span>{currentQuote.ref}</span>
-                  <strong>{currentQuote.time}</strong>
-                </div>
-              </div>
+              <p className="ag-st-support">{copy.s3p}</p>
             </div>
             <div className="ag-st-demo">
               <div className="ag-wa-widget">
@@ -373,48 +347,68 @@ export default function ScrollJourney() {
                   <div className="ag-wa-id">
                     <img src="/assets/img/agento-simbolo.png" alt="" width={22} height={22} />
                     <span className="ag-online-dot" aria-hidden="true" />
-                    <strong>Agento · En línea</strong>
+                    <strong>Agento</strong>
                   </div>
-                  <small>Responde al instante</small>
+                  <small>24/7</small>
                 </div>
                 <div className="ag-wa-body">
-                  <div className="ag-wa-msg is-in">
+                  <div className="ag-wa-msg is-in ag-wa-audio">
                     <span className="ag-voice" aria-hidden="true">
-                      <i /><i /><i /><i />
+                      <i /><i /><i /><i /><i /><i />
                     </span>
-                    0:18 · «Hola, necesito cotizar para 40 personas este viernes en Medellín»
+                    <span>0:18 · 40 personas</span>
                   </div>
-                  <div className="ag-wa-msg is-out">
-                    <strong>Agento:</strong> Para 40 personas en Medellín queda en <strong>$1.920.000 COP</strong> con envío. ¿Separas la fecha con $100.000 aquí?
+                  <div className="ag-wa-msg is-out ag-wa-offer">
+                    <strong>$1.920.000 COP</strong>
+                    <span className="ag-pay-pill">Link de pago ✓</span>
                   </div>
-                  <div className="ag-wa-msg is-in">«Sí, pásame el link porfa»</div>
                 </div>
               </div>
             </div>
           </article>
 
-          {/* Parada 04: Seguimiento */}
+          {/* Parada 04: Mini-panel visual con curva + estados cortos */}
           <article className="ag-station is-flip">
             <div className="ag-st-copy">
               <div className="ag-st-num">
                 <i /> 04 · {copy.s4k}
               </div>
               <h3>{copy.s4t}</h3>
-              <p>{copy.s4p}</p>
+              <p className="ag-st-support">{copy.s4p}</p>
             </div>
             <div className="ag-st-demo">
               <div className="ag-follow-card">
-                <div className="ag-follow-row">
-                  <span>Pedido #104 · Laura M.</span>
-                  <strong className="ag-ok">Pagado ✓</strong>
+                <div className="ag-spark-wrap" aria-hidden="true">
+                  <svg viewBox="0 0 280 76" className="ag-spark-svg">
+                    <defs>
+                      <linearGradient id="sparkLine" x1="0%" y1="0%" x2="100%" y2="0%">
+                        <stop offset="0%" stopColor="#00c4d4" />
+                        <stop offset="55%" stopColor="#006bee" />
+                        <stop offset="100%" stopColor="#8732ff" />
+                      </linearGradient>
+                      <linearGradient id="sparkFill" x1="0%" y1="0%" x2="0%" y2="100%">
+                        <stop offset="0%" stopColor="#006bee" stopOpacity="0.16" />
+                        <stop offset="100%" stopColor="#006bee" stopOpacity="0" />
+                      </linearGradient>
+                    </defs>
+                    <path
+                      d="M 8 62 C 48 58, 72 44, 112 46 C 152 48, 178 24, 218 22 C 242 20, 258 12, 272 8 L 272 72 L 8 72 Z"
+                      fill="url(#sparkFill)"
+                    />
+                    <path
+                      d="M 8 62 C 48 58, 72 44, 112 46 C 152 48, 178 24, 218 22 C 242 20, 258 12, 272 8"
+                      fill="none"
+                      stroke="url(#sparkLine)"
+                      strokeWidth="3"
+                      strokeLinecap="round"
+                    />
+                    <circle cx="272" cy="8" r="4.5" fill="#8732ff" />
+                  </svg>
                 </div>
-                <div className="ag-follow-row">
-                  <span>Cotización #105 · Carlos R.</span>
-                  <strong className="ag-pend">Recordatorio enviado</strong>
-                </div>
-                <div className="ag-follow-row is-highlight">
-                  <span>Duda más repetida esta semana</span>
-                  <strong>Fecha de entrega ↓</strong>
+                <div className="ag-follow-chips">
+                  <span className="ag-fchip is-ok">#104 Pagado ✓</span>
+                  <span className="ag-fchip is-pend">#105 Recordatorio</span>
+                  <span className="ag-fchip is-up">Cierre +34%</span>
                 </div>
               </div>
             </div>
