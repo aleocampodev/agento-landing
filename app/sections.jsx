@@ -20,7 +20,7 @@ export function Hero() {
               </em>
             </h1>
             <p>
-              {"¿Estás lanzando un negocio? Ponemos tu oferta en el mercado y acompañamos cada consulta hasta la cotización, la reserva o el cobro."}
+              {"¿Estás lanzando tu negocio o ya vendes sin despegar? Ordenamos tu oferta y acompañamos cada consulta hasta la cotización, la reserva o el pedido."}
             </p>
             <div className="actions">
               <a className="pill" href="#contacto" data-contact="" data-magnetic="">
@@ -43,15 +43,15 @@ export function Hero() {
 const CLAY_SERVICES = [
   {
     id: 'visibilidad',
-    badge: 'De cero a operar en días',
+    badge: 'Lanzamiento o despegue',
     titleStart: 'Tu negocio en línea ',
-    titleAccent: 'listo desde el primer día',
-    copy: 'Pensado para negocios que nacen desde cero. Creamos tu identidad base y una página diseñada para recibir consultas y cotizar en días, con tu dominio y tus cuentas 100% a tu nombre.',
+    titleAccent: 'listo para convertir en días',
+    copy: 'Creamos u ordenamos tu página para que te encuentren en Google e IA y coticen fácil.',
     img: '/assets/img/service-visibilidad.jpg',
-    alt: 'Negocio en línea listo desde el primer día',
+    alt: 'Negocio en línea listo para convertir en días',
     bg: '#ecfafc',
-    accent: '#00838f',
-    pillBg: '#00838f',
+    accent: '#007782',
+    pillBg: '#007782',
     pillGlow: 'rgba(0, 196, 212, 0.28)',
   },
   {
@@ -59,22 +59,22 @@ const CLAY_SERVICES = [
     badge: 'Cotizadores en 48h',
     titleStart: 'Herramientas interactivas que ',
     titleAccent: 'cotizan en 30 segundos',
-    copy: 'Creamos cotizadores, calculadoras o diagnósticos a la medida de tu negocio. Tu cliente elige lo que necesita, ve opciones reales al instante y llega a tu chat listo para decidir.',
+    copy: 'Tu cliente elige lo que busca, ve el precio real y llega listo al chat.',
     img: '/assets/img/service-pauta.jpg',
     alt: 'Cotizadores y calculadoras interactivas en 30 segundos',
     bg: '#eef4ff',
-    accent: '#006bee',
-    pillBg: '#006bee',
+    accent: '#0646c2',
+    pillBg: '#0646c2',
     pillGlow: 'rgba(0, 107, 238, 0.25)',
   },
   {
     id: 'whatsapp',
     badge: 'Catálogo cerrado 24/7',
-    titleStart: 'Atiende audios, fotos y cobros ',
+    titleStart: 'Atiende audios, fotos y citas ',
     titleAccent: 'con tus precios exactos',
-    copy: 'Tu atención consulta siempre tu catálogo aprobado antes de responder. Entiende notas de voz e imágenes las 24 horas, agenda citas y envía cotizaciones con enlace de pago cumpliendo la Ley 1581.',
+    copy: 'Responde 24/7 con tu catálogo aprobado, entiende audios y fotos, y agenda citas al instante.',
     img: '/assets/img/service-wifi.webp',
-    alt: 'Atención 24/7 con catálogo cerrado, audios, fotos y enlace de pago',
+    alt: 'Atención 24/7 con catálogo cerrado, audios, fotos y agenda de citas',
     bg: '#f5eeff',
     accent: '#7c2ae8',
     pillBg: '#7c2ae8',
@@ -85,9 +85,9 @@ const CLAY_SERVICES = [
     badge: 'Lectura semanal',
     titleStart: 'Descubre qué frena tus ventas ',
     titleAccent: 'y recupera consultas en pausa',
-    copy: 'Cada semana revisamos las dudas reales que detuvieron compras en tu chat junto con cómo te buscan en Google e IA. Con esos datos ajustamos tu oferta y retomamos interesados con una respuesta útil.',
+    copy: 'Cada semana ves las dudas que detuvieron compras y el ajuste exacto para cerrarlas.',
     img: '/assets/img/service-stairs.webp',
-    alt: 'Lectura semanal de objeciones reales y métricas en Google',
+    alt: 'Resumen semanal de objeciones reales y ajustes de oferta',
     bg: '#ecfdf5',
     accent: '#047857',
     pillBg: '#047857',
@@ -105,7 +105,7 @@ export function Services({ story } = {}) {
           {"Lo que una agencia tarda meses y un software te deja armar solo."}
         </h2>
         <p className="ag-clay-sub">
-          {"Cuando arrancas desde cero, cada consulta que tarda en responderse y cada precio que no queda claro es una venta que se enfría."}
+          {"Cada consulta sin respuesta y cada precio confuso es un cliente menos."}
         </p>
       </header>
 
@@ -169,7 +169,7 @@ export function Report() {
     <section aria-labelledby="report-md-title">
       <h2 id="report-md-title">{"Por qué Agento"}</h2>
       <p>
-        {"Agento entrega un sistema comercial listo para operar en días: página diseñada para cotizar, herramientas interactivas en 48h, atención 24/7 con tu catálogo cerrado bajo Ley 1581 y lectura semanal de objeciones reales."}
+        {"Agento entrega un sistema comercial listo para operar en días: página diseñada para cotizar y aparecer en Google e IA, herramientas interactivas en 48h, atención 24/7 con catálogo cerrado y agenda de citas bajo Ley 1581 y Ley 2300, más un resumen semanal de objeciones reales."}
       </p>
     </section>
   </>;

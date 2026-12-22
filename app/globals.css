@@ -11,7 +11,7 @@
   --ease:cubic-bezier(0.22,1,0.36,1);
   scroll-behavior:smooth;
 }
-body{margin:0;background:#ffffff;color:var(--ink);font:16px/1.48 Inter,system-ui,-apple-system,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+body{margin:0;background:#ffffff;color:var(--ink);font:16px/1.48 var(--font-agento-sans, Inter),system-ui,-apple-system,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
 h1,h2,h3,p{margin:0}button,a{font:inherit}button{cursor:pointer}a{color:inherit;text-decoration:none}
 a:focus-visible,button:focus-visible,textarea:focus-visible{outline:3px solid #3773fc;outline-offset:4px}
 .shell{width:min(89%,1220px);margin-inline:auto}
@@ -84,7 +84,7 @@ h1,h2,h3{letter-spacing:-.038em;text-wrap:balance}
 }
 .intro h1 em{
   display:block;width:fit-content;max-width:100%;margin-inline:auto;padding-inline:.09em;
-  font:italic 400 1.09em/1.06 Georgia,serif;letter-spacing:-.055em;color:#312566;
+  font:italic 400 1.09em/1.06 var(--font-agento-serif, Georgia),serif;letter-spacing:-.055em;color:#312566;
 }
 @supports (background-clip:text){
   .intro h1 em{
@@ -433,7 +433,7 @@ h1,h2,h3{letter-spacing:-.038em;text-wrap:balance}
 
 .ag-orbit-tl{position:relative;z-index:20;max-width:46ch}
 .ag-orbit-tl h2{font-size:clamp(28px,3.5vw,46px);line-height:1.06;letter-spacing:-.04em}
-.ag-orbit-tl h2 em{font:italic 500 1.02em/1.06 Georgia,serif;color:#413361}
+.ag-orbit-tl h2 em{font:italic 400 1.02em/1.06 var(--font-agento-serif, Georgia),serif;color:#413361}
 
 .ag-orbit-tr{
   position:absolute;top:6px;right:0;z-index:20;text-align:right;
@@ -530,13 +530,13 @@ h1,h2,h3{letter-spacing:-.038em;text-wrap:balance}
 .project-options legend,.project-question{display:block;font-size:1rem;color:#22233a;font-weight:700;margin:0 0 8px;padding:0}
 .project-options label{position:relative;display:inline-block;margin:3px 2px 3px 0;cursor:pointer}
 .project-options label input{position:absolute;opacity:0;width:1px;height:1px}
-.project-options span,.share-message{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border:1px solid #cbd0e4;border-radius:10px;color:#3b3c60;background:white;font-size:.9rem;font-weight:600}
-.project-options span::before{content:"";width:10px;height:10px;border:1.5px solid #9eabd1;border-radius:3px}
+.project-options span,.share-message{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border:1px solid #7c87a2;border-radius:10px;color:#3b3c60;background:white;font-size:.9rem;font-weight:600}
+.project-options span::before{content:"";width:10px;height:10px;border:1.5px solid #7c87a2;border-radius:3px}
 .project-options :checked+span{background:#eeebff;color:#443293;border-color:#8775dc}
 .project-options :checked+span::before{background:#6952d0;box-shadow:inset 0 0 0 2px #eeebff;border-color:#6952d0}
 .project-options input:focus-visible+span{outline:3px solid #3687f6;outline-offset:2px}
-.contact-dialog textarea{box-sizing:border-box;display:block;width:100%;resize:vertical;font:inherit;font-size:.97rem;line-height:1.45;border:1px solid #b6bfd7;border-radius:10px;padding:12px;margin:0 0 16px;color:#202037;background:#fcfcff}
-.contact-dialog textarea[readonly]{background:#f2f3fc;border-color:#d7daeb}
+.contact-dialog textarea{box-sizing:border-box;display:block;width:100%;resize:vertical;font:inherit;font-size:.97rem;line-height:1.45;border:1px solid #7c87a2;border-radius:10px;padding:12px;margin:0 0 16px;color:#202037;background:#fcfcff}
+.contact-dialog textarea[readonly]{background:#f2f3fc;border-color:#7c87a2}
 .contact-dialog .pill{font-size:.93rem}
 .contact-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .contact-actions .call-link,.contact-actions .copy-message{display:inline-flex;align-items:center;min-height:44px;padding:6px 9px;border:0;background:none;color:#443685;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
@@ -793,7 +793,7 @@ h1,h2,h3{letter-spacing:-.038em;text-wrap:balance}
 .reel-pause{left:12px}.reel-close{right:12px;font-size:22px}
 .reel-copy{position:absolute;z-index:2;inset:auto 7% 5%;display:grid;gap:10px;text-align:left;line-height:1.2}
 .reel-copy small{font-size:12px;font-weight:650}
-.reel-copy strong{font:italic 36px/1 Georgia;letter-spacing:-.04em}
+.reel-copy strong{font:italic 36px/1 var(--font-agento-serif, Georgia),serif;letter-spacing:-.04em}
 .reel-copy span{font-size:12px;line-height:1.35}
 .reel-copy p{background:white;color:#171931;padding:10px;border-radius:14px;font-size:14px}
 .reel-copy p+p{background:#ceffe7}

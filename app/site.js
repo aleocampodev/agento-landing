@@ -1,5 +1,5 @@
-export const title = "Agento | Marca, web y seguimiento de ventas en Colombia";
-export const description = "Agento ayuda a negocios que están empezando a presentar su oferta, atraer clientes y dar seguimiento a cotizaciones y pedidos por WhatsApp.";
+export const title = "Agento | Tu marca, cotización y ventas en un mismo lugar";
+export const description = "Ayudamos a negocios que arrancan desde cero en Colombia a lanzar su web, cotizadores interactivos y atención conectada hasta la reserva o el pedido.";
 export const structuredData = {
   "@context": "https://schema.org",
   "@graph": [

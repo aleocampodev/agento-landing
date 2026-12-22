@@ -8,7 +8,7 @@ export function Header() {
     <header className="mast-wrap">
       <div className="mast shell">
         <a className="brand" href="#inicio" aria-label="Agento, inicio">
-          <img src="/assets/img/agento-simbolo.png" alt="" className="brand-mark" />
+          <img src="/assets/brand/isotipo-color-claro.svg" alt="" className="brand-mark" />
           <span className="brand-word">{"Agento"}</span>
         </a>
         <nav aria-label="Navegación principal">
@@ -33,10 +33,10 @@ export function Footer() {
         <div className="foot-top">
           <div className="foot-about">
             <a className="foot-logo" href="#inicio" aria-label="Agento, volver al inicio">
-              <img alt="Agento" src="/assets/img/agento-logo.png" />
+              <img alt="Agento" src="/assets/brand/logo-color-oscuro.svg" />
             </a>
             <p>
-              {"Diseñamos y operamos sistemas comerciales para negocios que arrancan desde cero en Colombia."}
+              {"Diseñamos y operamos sistemas comerciales para negocios que arrancan desde cero o buscan vender sin fugas en Colombia."}
             </p>
           </div>
           <nav className="foot-column" aria-labelledby="foot-explore">
@@ -103,7 +103,7 @@ export function Footer() {
         </button>
         <header className="project-intro">
           <div className="project-emblem" aria-hidden="true">
-            <img src="/assets/img/agento-simbolo.png" alt="" />
+            <img src="/assets/brand/isotipo-color-claro.svg" alt="" />
           </div>
           <h2 id="project-title" tabIndex="-1">
             {"Cuéntanos tu proyecto"}

@@ -112,9 +112,9 @@
 .payment span{border-radius:50%;padding:4px 10px;background:#ffffff24;font-size:21px}
 .payment b{font-size:17px}
 .copy h2{font-size:clamp(35px,3.9vw,55px);line-height:1.01;letter-spacing:-.065em;margin:15px 0 24px}
-.copy em{font-family:Georgia,serif;font-weight:400;letter-spacing:-.055em;color:#1751cb;background:linear-gradient(105deg,#008599,#1657d7,#7533e4);background-clip:text;-webkit-text-fill-color:transparent}
+.copy em{font-family:var(--font-agento-serif, Georgia),serif;font-weight:400;letter-spacing:-.055em;color:#1751cb;background:linear-gradient(105deg,#008599,#1657d7,#7533e4);background-clip:text;-webkit-text-fill-color:transparent}
 .rail{position:relative;flex-direction:column;align-items:stretch;--row:clamp(33px,5.35svh,52px)}
-.rail button{position:relative;display:flex;align-items:center;padding:0 0 0 42px;height:var(--row);text-align:left;font-size:clamp(18px,1.65vw,24px);letter-spacing:-.04em;color:#787e96;cursor:pointer}
+.rail button{position:relative;display:flex;align-items:center;padding:0 0 0 42px;height:var(--row);text-align:left;font-size:clamp(18px,1.65vw,24px);letter-spacing:-.04em;color:#5d657d;cursor:pointer}
 .rail button:before{content:'';position:absolute;left:5px;width:12px;height:12px;box-sizing:border-box;border:2px solid white;background:#bbc7db;border-radius:100%;z-index:2}
 .rail button[aria-current]:before{visibility:hidden}
 .rail button[aria-current]~button:before{background:#bbc7db}
