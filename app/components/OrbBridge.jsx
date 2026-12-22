@@ -36,16 +36,42 @@ export function OrbBridge() {
     let travel = innerHeight, extra = 0;
     const example = copy.querySelector('.example-link');
     const description = card.querySelector('.ag-clay-copy');
-    function path(p,time,right=copy.getBoundingClientRect().right) {
-      return transfer(p,time,hero.getBoundingClientRect(),apex.getBoundingClientRect(),
-        dock.getBoundingClientRect(),copy.getBoundingClientRect(),image.getBoundingClientRect(),pointer,travel,right,heading.getBoundingClientRect(),description.getBoundingClientRect(),card.getBoundingClientRect().top);
+    let rectsCache = null;
+    let lastScrollY = -1;
+    function readRects() {
+      const sy = window.scrollY;
+      if (rectsCache && sy === lastScrollY) return rectsCache;
+      lastScrollY = sy;
+      const copyRect = copy.getBoundingClientRect();
+      const right = Math.max(
+        titleText.getBoundingClientRect().right,
+        paragraph.getBoundingClientRect().right,
+        example.getBoundingClientRect().right
+      );
+      rectsCache = {
+        hero: hero.getBoundingClientRect(),
+        apex: apex.getBoundingClientRect(),
+        dock: dock.getBoundingClientRect(),
+        copy: copyRect,
+        image: image.getBoundingClientRect(),
+        heading: heading.getBoundingClientRect(),
+        description: description.getBoundingClientRect(),
+        card: card.getBoundingClientRect(),
+        right,
+      };
+      return rectsCache;
+    }
+    const invalidateRects = () => { rectsCache = null; };
+    function path(p, time) {
+      const r = readRects();
+      return transfer(p, time, r.hero, r.apex, r.dock, r.copy, r.image, pointer, travel, r.right, r.heading, r.description, r.card.top);
     }
     media.add('(prefers-reduced-motion: reduce)', () => {
-      const draw = () => layers[0].paint(path(0,0));
+      const draw = () => { invalidateRects(); layers[0].paint(path(0, 0)); };
       draw();
-      window.addEventListener('resize',draw);
+      window.addEventListener('resize', draw);
       return () => {
-        window.removeEventListener('resize',draw);
+        window.removeEventListener('resize', draw);
         layers[0].hide();
       };
     });
@@ -113,59 +139,66 @@ export function OrbBridge() {
         const p = state.p >= 1 ? 1 : pixels < split
           ? .32*pixels/split : (pixels-extra)/travel;
         const landed = p >= 1;
-        image.style.setProperty('--arch-light',ease(p,.81,.99).toFixed(3));
         if (!landed) journey.reset();
         const flying = p > 0 && !landed;
-        hero.classList.toggle('orb-away',p > 0);
+        if (p > 0) {
+          image.style.setProperty('--arch-light',ease(p,.81,.99).toFixed(3));
+          hero.classList.add('orb-away');
+          const fade = ease(p,.025,.135);
+          hero.style.setProperty('--mark-opacity',String(1-fade));
+          hero.style.setProperty('--feet-opacity',String(1-ease(p,.045,.135)));
+        } else if (hero.classList.contains('orb-away')) {
+          image.style.setProperty('--arch-light','0');
+          hero.classList.remove('orb-away');
+          hero.style.setProperty('--mark-opacity','1');
+          hero.style.setProperty('--feet-opacity','1');
+        }
 
         orb.hidden = !flying;
-        const fade = ease(p,.025,.135);
-        hero.style.setProperty('--mark-opacity',String(1-fade));
-        hero.style.setProperty('--feet-opacity',String(1-ease(p,.045,.135)));
         if (landed) {
           drawServices();
           layers.forEach(layer => layer.hide());
           return;
         }
-        const space = ease(p,.28,.39);
-        copy.style.transform = 'scale('+(1-space*(narrow() ? .055 : .045))+')';
-        const right = Math.max(titleText.getBoundingClientRect().right,paragraph.getBoundingClientRect().right,
-          example.getBoundingClientRect().right);
-        const trajectory = path(p,state.time || 0,right);
+        const r = readRects();
+        const right = r.right;
+        const trajectory = path(p,state.time || 0);
         if (p === 0 && state.introStarted && !hero.classList.contains('intro-finished')) {
           arriveOnWave(mark, baseNodes, apex, trajectory, (performance.now() - state.introStarted) / 1000);
         }
-        const rect = image.getBoundingClientRect();
-        const panel = card.getBoundingClientRect();
-        // Reflected cyan peaks as the sphere passes the glass, then warms the floor.
-        const pass = ease(p,.904,.94)*(1-ease(p,.94,.97));
-        image.style.setProperty('--lens-refract',String(pass+.32*ease(p,.954,1)));
-        image.style.setProperty('--lens-turn',`${-6*pass}deg`);
-        image.style.setProperty('--floor-shadow',String(ease(p,.949,.969)));
-        const {x,y,diameter,contact,flightOpacity} = trajectory;
-        // The original photographed node travels with the sphere until its
-        // material is seamlessly handed to the live 3D renderer.
-        const anchor = apex.getBoundingClientRect();
-        apex.style.setProperty('--apex-flight-x', `${x - anchor.left - anchor.width / 2}px`);
-        apex.style.setProperty('--apex-flight-y', `${y - anchor.top - anchor.height / 2}px`);
-        apex.style.setProperty('--apex-flight-scale', String(diameter / Math.max(1, anchor.width)));
-        apex.style.setProperty('--apex-flight-opacity', String(1 - ease(p, .052, .075)));
-        // Visibility belongs to the sphere, never to the whole wave canvas.
-        orb.style.clipPath = 'none';
+        if (p > 0) {
+          const space = ease(p,.28,.39);
+          copy.style.transform = 'scale('+(1-space*(narrow() ? .055 : .045))+')';
+          // Reflected cyan peaks as the sphere passes the glass, then warms the floor.
+          const pass = ease(p,.904,.94)*(1-ease(p,.94,.97));
+          image.style.setProperty('--lens-refract',String(pass+.32*ease(p,.954,1)));
+          image.style.setProperty('--lens-turn',`${-6*pass}deg`);
+          image.style.setProperty('--floor-shadow',String(ease(p,.949,.969)));
+          const {x,y,diameter,contact,flightOpacity} = trajectory;
+          // The original photographed node travels with the sphere until its
+          // material is seamlessly handed to the live 3D renderer.
+          const anchor = r.apex;
+          apex.style.setProperty('--apex-flight-x', `${x - anchor.left - anchor.width / 2}px`);
+          apex.style.setProperty('--apex-flight-y', `${y - anchor.top - anchor.height / 2}px`);
+          apex.style.setProperty('--apex-flight-scale', String(diameter / Math.max(1, anchor.width)));
+          apex.style.setProperty('--apex-flight-opacity', String(1 - ease(p, .052, .075)));
+          orb.style.clipPath = 'none';
+          orb.style.transform = `translate3d(${x}px,${y}px,0) translate(-50%,-50%) scale(${diameter/100})`;
+          orb.style.setProperty('--contact',String(contact));
+          orb.style.opacity=String(trajectory.reveal * flightOpacity);
+        } else if (copy.style.transform) {
+          copy.style.removeProperty('transform');
+        }
         if(scene && !scene.context.isContextLost()){
-
           scene.paint(p,state.time || 0,trajectory,right,
-            copy.getBoundingClientRect(),heading.getBoundingClientRect(),panel,rect);
+            r.copy,r.heading,r.card,r.image);
           canvas.style.visibility='visible';
           orb.hidden=true;
           layers.forEach(layer=>layer.hide());
         } else {
           canvas.style.visibility='hidden';
-          orb.style.opacity=String(trajectory.reveal * flightOpacity);
           for (const layer of layers) layer.paint(trajectory);
         }
-        orb.style.transform = `translate3d(${x}px,${y}px,0) translate(-50%,-50%) scale(${diameter/100})`;
-        orb.style.setProperty('--contact',String(contact));
       }
 
       function drawServices() {
@@ -175,19 +208,29 @@ export function OrbBridge() {
         if (!visible) canvas.style.clipPath = 'none';
       }
 
+      let mobileAcc = 0;
       const tick = (_,ms) => {
         if (document.hidden) return;
-        state.time = (state.time || 0) + Math.min(ms, 80) / 1000;
+        const dt = Math.min(ms, 80);
+        if (narrow() && state.p === 0 && !scene) {
+          mobileAcc += dt;
+          if (mobileAcc < 50) return;
+          state.time = (state.time || 0) + mobileAcc / 1000;
+          mobileAcc = 0;
+        } else {
+          state.time = (state.time || 0) + dt / 1000;
+        }
         if (state.p>=1) {
           drawServices();
           return;
         }
-        const follow=1-Math.exp(-ms*.012);
+        const follow=1-Math.exp(-dt*.012);
         const speed = gsap.utils.clamp(-1,1,(target.x-pointer.x)*7);
-        pointer.wake += (speed-pointer.wake)*(1-Math.exp(-ms*.006));
+        pointer.wake += (speed-pointer.wake)*(1-Math.exp(-dt*.006));
         for(const key of ['x','y','force']) pointer[key]+=(target[key]-pointer[key])*follow;
         position();
       };
+      window.addEventListener('resize', invalidateRects, { passive: true, signal: events.signal });
       gsap.ticker.add(tick);
       card.classList.add('orb-active');
       const tween = gsap.to(state,{
@@ -195,7 +238,7 @@ export function OrbBridge() {
         onUpdate:() => { if (state.p===0 || state.p===1) position(); },
         scrollTrigger:{
           start:0,end:distance,scrub:true,
-          onRefresh:position,
+          onRefresh:() => { invalidateRects(); position(); },
         },
       });
       position();
