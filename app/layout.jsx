@@ -20,7 +20,29 @@ const sourceSerif = localFont({
 });
 
 export const metadata = {
-  title, description,
+  title,
+  description,
+  keywords: [
+    'agencia digital con IA Colombia',
+    'agencia digital con inteligencia artificial',
+    'agencia que me ayude a vender',
+    'agencia para vender por internet Colombia',
+    'cotizadores interactivos web',
+    'atención comercial 24/7 WhatsApp Colombia',
+    'lanzamiento digital negocios Colombia',
+  ],
+  openGraph: {
+    title,
+    description,
+    type: 'website',
+    locale: 'es_CO',
+    siteName: 'Agento',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title,
+    description,
+  },
   ...(process.env.SITE_URL && {
     metadataBase: new URL(process.env.SITE_URL),
     alternates: { canonical: '/' }
