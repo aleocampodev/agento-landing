@@ -1,4 +1,5 @@
 import FooterWave from './components/FooterWave';
+import { dateModified, dateModifiedLabel } from './site';
 
 export function Header() {
   return <>
@@ -38,6 +39,13 @@ export function Footer() {
             <p>
               {"Diseñamos y operamos sistemas comerciales para negocios que arrancan desde cero o buscan vender sin fugas en Colombia."}
             </p>
+            <p className="foot-byline">
+              {"Contenido de "}
+              <a rel="author" href="#inicio">{"Agento, agencia digital con IA en Colombia"}</a>
+              {". Última actualización: "}
+              <time dateTime={dateModified}>{dateModifiedLabel}</time>
+              {"."}
+            </p>
           </div>
           <nav className="foot-column" aria-labelledby="foot-explore">
             <h2 id="foot-explore">
@@ -54,6 +62,9 @@ export function Footer() {
             </a>
             <a href="#por-que-agento">
               {"Por qué Agento"}
+            </a>
+            <a href="#preguntas-frecuentes">
+              {"Preguntas frecuentes"}
             </a>
             <a href="#contacto" data-contact="">
               {"Hablemos"}
@@ -83,9 +94,13 @@ export function Footer() {
               {"Tratamiento de datos y privacidad"}
             </summary>
             <p>
-              {"Tu consulta se redacta en este navegador. Cuando eliges el envío, el borrador pasa a la aplicación de mensajería para que lo revises. "}
+              {"Tu consulta se redacta en este navegador. Cuando eliges el envío, el borrador pasa a la aplicación de mensajería para que lo revises. Consulta el texto oficial de "}
               <a href="https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=49981">
-                {"Consultar la Ley 1581 de 2012"}
+                {"Ley 1581 de 2012"}
+              </a>
+              {" y de "}
+              <a href="https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=213990">
+                {"Ley 2300 de 2023"}
               </a>
               {"."}
             </p>

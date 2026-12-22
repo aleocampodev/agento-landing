@@ -4,6 +4,7 @@ import { OrbBridge, OrbLanding } from './components/OrbBridge';
 import AgentoWaveHero from './components/AgentoWaveHero';
 import ScrollJourney from './components/ScrollJourney';
 import WhyAgentoShowcase from './components/WhyAgentoShowcase';
+import { faqItems, facts } from './site';
 
 export function Hero() {
   return <>
@@ -171,6 +172,53 @@ export function Report() {
       <p>
         {"Agento entrega un sistema comercial listo para operar en días: página diseñada para cotizar y aparecer en Google e IA, herramientas interactivas en 48h, atención 24/7 con catálogo cerrado y agenda de citas bajo Ley 1581 y Ley 2300, más un resumen semanal de objeciones reales."}
       </p>
+    </section>
+  </>;
+}
+
+export function Faq() {
+  return <>
+    <section className="ag-faq-section" id="preguntas-frecuentes" aria-labelledby="faq-title">
+      <header className="shell ag-services-head">
+        <div className="ag-eyebrow">{"Preguntas frecuentes"}</div>
+        <h2 id="faq-title">
+          {"Lo que necesitas saber antes de cotizar."}
+        </h2>
+        <p>
+          {"Respuestas directas sobre alcance, plazos, atención 24/7 y tratamiento de datos en Colombia."}
+        </p>
+      </header>
+      <div className="shell ag-faq-layout">
+        <dl className="ag-facts">
+          {facts.map(item => (
+            <div key={item.value}>
+              <dt>{item.value}</dt>
+              <dd>{item.label}</dd>
+            </div>
+          ))}
+        </dl>
+        <div className="ag-faq-list">
+          {faqItems.map(item => (
+            <details key={item.question} className="ag-faq-item">
+              <summary>
+                <h3>{item.question}</h3>
+              </summary>
+              <p>{item.answer}</p>
+              {item.sources && (
+                <p>
+                  {"Texto oficial: "}
+                  {item.sources.map((source, idx) => (
+                    <span key={source.href}>
+                      {idx > 0 && " · "}
+                      <a href={source.href}>{source.label}</a>
+                    </span>
+                  ))}
+                </p>
+              )}
+            </details>
+          ))}
+        </div>
+      </div>
     </section>
   </>;
 }

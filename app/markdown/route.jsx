@@ -1,4 +1,4 @@
-import { Hero, Services, Report, WhyAgento } from '../sections';
+import { Hero, Services, Report, WhyAgento, Faq } from '../sections';
 
 // Read the same server-rendered sections as the landing, skipping decorative and navigation elements.
 function markdown(node) {
@@ -14,7 +14,7 @@ function markdown(node) {
 }
 
 export function GET() {
-  const text = [Hero, Services, Report, WhyAgento].map(section => markdown(section())).join('\n');
+  const text = [Hero, Services, Report, WhyAgento, Faq].map(section => markdown(section())).join('\n');
   return new Response(text.replace(/\n{3,}/g,'\n\n').trim() + '\n', {
     headers: { 'Content-Type': 'text/markdown; charset=utf-8', Vary: 'Accept' }
   });

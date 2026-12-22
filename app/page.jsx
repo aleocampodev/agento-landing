@@ -1,7 +1,7 @@
 import SocialDemo from './demo-b/SocialDemo';
 import Script from 'next/script';
 import { Header, Footer } from './chrome';
-import { Hero, Services, WhyAgento } from './sections';
+import { Hero, Services, WhyAgento, Faq } from './sections';
 import { structuredData } from './site';
 import SmoothScrollProvider from './components/SmoothScrollProvider';
 
@@ -14,6 +14,7 @@ export default function Home() {
       <Hero />
       <Services story={<SocialDemo />} />
       <WhyAgento />
+      <Faq />
     </main>
     <Footer />
     <Script src="/landing.js" strategy="afterInteractive" />
