@@ -10,6 +10,55 @@ export function ease(p, start, end) {
   return t * t * (3 - 2 * t);
 }
 
+// The opening nodes use the same moving surface as the scroll animation.
+export function arriveOnWave(mark, bases, apex, trajectory, seconds) {
+  const rect = mark.getBoundingClientRect();
+  const point = node => ({
+    x: rect.left + node.offsetLeft,
+    y: rect.top + node.offsetTop,
+    radius: node.offsetHeight / 2,
+  });
+  const support = (x, radius) => {
+    const t = Math.max(0, Math.min(1, (x / innerWidth + .12) / 1.24));
+    const frame = trajectory.frame(t);
+    return frame.y - frame.breadth * .18 - radius;
+  };
+  function place(node, anchor, x, y, impact = 0) {
+    node.style.setProperty('--arrival-x', `${x - anchor.x}px`);
+    node.style.setProperty('--arrival-y', `${y - anchor.y}px`);
+    node.style.setProperty('--arrival-scale-x', String(1 + impact * .055));
+    node.style.setProperty('--arrival-scale-y', String(1 - impact * .055));
+    node.style.setProperty('--arrival-visible', '1');
+  }
+
+  bases.forEach((node, index) => {
+    const anchor = point(node);
+    const u = Math.max(0, Math.min(1, (seconds - index * .10) / 1.95));
+    const edge = index === 0 ? -node.offsetWidth * .27 : innerWidth + node.offsetWidth * .27;
+    const x = mix(edge, anchor.x, 1 - (1 - u) ** 1.65);
+    // Two diminishing rebounds, then a short rise into the original brand anchor.
+    const first = u < .43;
+    const hop = first ? u / .43 : Math.min(1, (u - .43) / .37);
+    const lift = 4 * hop * (1 - hop) * node.offsetHeight * (first ? .82 : .42);
+    const settle = ease(u, .79, 1);
+    const y = mix(support(x, anchor.radius) - lift, anchor.y, settle);
+    const impact = Math.exp(-(((u - .43) / .034) ** 2)) + Math.exp(-(((u - .80) / .035) ** 2));
+    place(node, anchor, x, y, impact * (1 - settle));
+  });
+
+  const anchor = point(apex);
+  const drop = Math.max(0, Math.min(1, (seconds - .17) / .92));
+  const rise = ease(seconds, 1.09, 2.19);
+  const mast = document.querySelector('.mast-wrap')?.getBoundingClientRect().bottom ?? 0;
+  const ground = support(anchor.x, anchor.radius);
+  const start = mast - anchor.radius * .7;
+  const landing = mix(start, ground, drop * drop);
+  const overshoot = Math.sin(Math.PI * ease(seconds, 1.83, 2.19)) * anchor.radius * .09;
+  const y = mix(landing, anchor.y, rise) - overshoot;
+  const impact = Math.exp(-(((seconds - 1.09) / .075) ** 2));
+  place(apex, anchor, anchor.x, y, impact);
+}
+
 // One continuous crest. The leading end curls into the photograph only once
 // there is room below the copy. All positions are in viewport CSS pixels.
 export function transfer(p, time, hero, apex, dock, copy, media, pointer, distance, right, heading, description, panelTop) {

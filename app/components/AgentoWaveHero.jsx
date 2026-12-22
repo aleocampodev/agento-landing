@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
+import { getSurface } from './waveContact';
 
 const symbol = '/assets/img/agento-marca-3d.png';
 const width = 1324;
@@ -19,6 +20,7 @@ function MarkNode({ className, x, y, rx, ry }) {
     <svg viewBox={`${x - rx} ${y - ry} ${rx * 2} ${ry * 2}`}>
       <image href={symbol} width={width} height={height} />
     </svg>
+    <span className="wave-node-surface" />
   </span>;
 }
 
@@ -45,8 +47,9 @@ export default function AgentoWaveHero() {
     motion.addEventListener('change', onMotion);
     image.decode().then(() => {
       if (cancelled) return;
+      getSurface(host).introStarted = performance.now();
       host.classList.add('is-ready');
-      if (!host.classList.contains('intro-finished')) doneTimer = window.setTimeout(finish, 2900);
+      if (!host.classList.contains('intro-finished')) doneTimer = window.setTimeout(finish, 2780);
     }).catch(() => {
       if (!cancelled) finish();
     });

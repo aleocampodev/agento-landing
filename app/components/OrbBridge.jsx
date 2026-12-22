@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
-import { getSurface, transfer, drawFolds, ease } from './waveContact';
+import { getSurface, transfer, drawFolds, ease, arriveOnWave } from './waveContact';
 import { serviceJourney } from './serviceJourney';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -23,6 +23,8 @@ export function OrbBridge() {
     const heading = section.querySelector('.ag-clay-head h2');
     const image = dock.parentElement;
     const apex = hero.querySelector('.wave-apex');
+    const mark = hero.querySelector('.wave-mark');
+    const baseNodes = [...mark.querySelectorAll('.wave-base')];
     const card = dock.closest('.ag-clay-card');
     const layers = [
       drawFolds(hero.parentElement.querySelector('.wave-folds')),
@@ -123,6 +125,9 @@ export function OrbBridge() {
         const right = Math.max(titleText.getBoundingClientRect().right,paragraph.getBoundingClientRect().right,
           example.getBoundingClientRect().right);
         const trajectory = path(p,state.time || 0,right);
+        if (p === 0 && state.introStarted && !hero.classList.contains('intro-finished')) {
+          arriveOnWave(mark, baseNodes, apex, trajectory, (performance.now() - state.introStarted) / 1000);
+        }
         const rect = image.getBoundingClientRect();
         const panel = card.getBoundingClientRect();
         // Reflected cyan peaks as the sphere passes the glass, then warms the floor.

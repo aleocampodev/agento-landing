@@ -65,6 +65,7 @@ a:focus-visible,button:focus-visible,textarea:focus-visible{outline:3px solid #3
 .wave-poster{opacity:var(--mark-opacity,1);display:none}
 .wave-mark :is(.wave-base,.wave-apex){position:absolute;translate:-50% -50%;visibility:hidden;pointer-events:none}
 .wave-mark :is(.wave-base,.wave-apex) svg{width:100%;height:100%;display:block;clip-path:ellipse(50% 50%)}
+.wave-node-surface{display:none;position:absolute;inset:0;border-radius:50%;background:var(--node-material);pointer-events:none}
 .wave-mark .wave-base{opacity:var(--feet-opacity,1)}
 .hero-wave.orb-away .wave-complete{display:none}
 .hero-wave.orb-away .wave-poster{display:block}
@@ -117,26 +118,28 @@ h1,h2,h3{letter-spacing:-.038em;text-wrap:balance}
 @media(prefers-reduced-motion:no-preference){
   /* Reveal the original artwork as its three nodes arrive. */
   .hero-wave:not(.intro-finished) .wave-complete{visibility:hidden}
+  .hero-wave.is-ready:not(.intro-finished) .wave-complete{visibility:visible;z-index:2;animation:ag-mark-fill .26s 2.49s ease-out both}
   .hero-wave.is-ready:not(.intro-finished) .wave-poster{display:block}
   .hero-wave.is-ready:not(.intro-finished) .wave-poster path{stroke-dasharray:1;stroke-dashoffset:1}
-  .hero-wave.is-ready:not(.intro-finished) .wave-reveal-left{animation:ag-mark-build .76s .95s var(--ease) both}
-  .hero-wave.is-ready:not(.intro-finished) .wave-reveal-right{animation:ag-mark-build .76s 1.07s var(--ease) both}
-  .hero-wave.is-ready:not(.intro-finished) .wave-reveal-bridge{animation:ag-mark-build .58s 1.91s var(--ease) both}
-  .hero-wave.is-ready:not(.intro-finished) .wave-reveal-finish{animation:ag-mark-fill .24s 2.48s ease-out both}
+  .hero-wave.is-ready:not(.intro-finished) .wave-reveal-left{animation:ag-mark-build .63s 1.82s var(--ease) both}
+  .hero-wave.is-ready:not(.intro-finished) .wave-reveal-right{animation:ag-mark-build .63s 1.92s var(--ease) both}
+  .hero-wave.is-ready:not(.intro-finished) .wave-reveal-bridge{animation:ag-mark-build .48s 2.00s var(--ease) both}
+  .hero-wave.is-ready:not(.intro-finished) .wave-reveal-finish{animation:ag-mark-fill .20s 2.39s ease-out both}
   .hero-wave.is-ready:not(.intro-finished) :is(.wave-base,.wave-apex){visibility:visible}
   @keyframes ag-mark-build{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
   @keyframes ag-mark-fill{from{opacity:0}to{opacity:1}}
-  .hero-wave.is-ready:not(.intro-finished) .wave-base{
-    animation:ag-base-arrive 1.18s both;
+  .hero-wave.is-ready:not(.intro-finished) :is(.wave-base,.wave-apex){
+    opacity:var(--arrival-visible,0);
+    transform:translate3d(var(--arrival-x,0px),var(--arrival-y,0px),0)
+      scale(var(--arrival-scale-x,1),var(--arrival-scale-y,1));
   }
-  .wave-blue{--from-x:calc(-50vw - 100%)}
-  .wave-violet{--from-x:calc(50vw + 100%)}
-  .hero-wave.is-ready:not(.intro-finished) .wave-violet{animation-delay:.12s}
-  .hero-wave.is-ready:not(.intro-finished) .wave-apex{
-    animation:ag-apex-land .99s 1.29s both;
-  }
+  .wave-blue{--node-contact:1.95s;--node-material:radial-gradient(ellipse at 32% 24%,#499cff 0%,#0876ed 37%,#0055c9 70%,#003984 100%)}
+  .wave-violet{--node-contact:2.05s;--node-material:radial-gradient(ellipse at 32% 24%,#d85af4 0%,#b229e5 36%,#8817c7 70%,#580c86 100%)}
+  .wave-apex{--node-contact:2.19s;--node-material:radial-gradient(ellipse at 32% 24%,#83e2e3 0%,#42c8cb 36%,#17a7b0 68%,#08757e 100%)}
+  .hero-wave.is-ready:not(.intro-finished) .wave-node-surface{display:block;animation:ag-node-surface .22s var(--node-contact) ease-out both}
+  @keyframes ag-node-surface{from{opacity:1}to{opacity:0}}
   .hero-wave.is-ready:not(.intro-finished) .wave-apex::before{
-    animation:ag-node-activate .76s 1.96s both;
+    animation:ag-node-activate .62s 2.17s both;
   }
   @keyframes ag-node-activate{
     0%{opacity:0;scale:.86}
@@ -147,7 +150,7 @@ h1,h2,h3{letter-spacing:-.038em;text-wrap:balance}
     opacity:0;
   }
   #contenido-principal:has(.hero-wave.is-ready:not(.intro-finished)) :is(.transition-scene,.wave-folds){
-    animation:ag-wave-arrive .86s ease-out backwards;
+    animation:ag-wave-arrive .32s ease-out backwards;
   }
   .intro .pill svg,.example-link::after{transition:translate .32s var(--ease)}
   .intro .pill:is(:hover,:focus-visible) svg{translate:2px -2px}
@@ -157,23 +160,6 @@ h1,h2,h3{letter-spacing:-.038em;text-wrap:balance}
   .intro-copy p{animation-delay:.29s}
   .intro-copy .actions{animation-delay:.4s}
   .intro-copy:focus-within>*{animation:none}
-}
-/* Two diminishing contacts followed by a settled, round node. */
-@keyframes ag-base-arrive{
-  0%{transform:translate3d(var(--from-x),-26%,0);animation-timing-function:cubic-bezier(.4,0,.74,.48)}
-  29%{transform:translate3d(calc(var(--from-x)*.60),0,0) scale(1.04,.96);animation-timing-function:cubic-bezier(.22,.52,.62,1)}
-  45%{transform:translate3d(calc(var(--from-x)*.38),-22%,0);animation-timing-function:cubic-bezier(.42,0,.78,.55)}
-  65%{transform:translate3d(calc(var(--from-x)*.12),0,0) scale(1.025,.975);animation-timing-function:cubic-bezier(.22,.55,.6,1)}
-  81%{transform:translate3d(calc(var(--from-x)*.025),-7%,0);animation-timing-function:ease-in}
-  93%{transform:translate3d(0,0,0) scale(1.015,.985);animation-timing-function:ease-out}
-  100%{transform:none}
-}
-@keyframes ag-apex-land{
-  0%{opacity:0;transform:translateY(-145%) scale(.96);animation-timing-function:ease-out}
-  20%{opacity:1;transform:translateY(-112%);animation-timing-function:cubic-bezier(.42,0,.76,.55)}
-  69%{transform:translateY(2%) scale(1.04,.96);animation-timing-function:ease-out}
-  84%{transform:translateY(-8%);animation-timing-function:ease-in}
-  100%{transform:none}
 }
 @keyframes ag-wave-arrive{
   from{opacity:0}
