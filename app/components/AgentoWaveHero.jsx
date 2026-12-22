@@ -3,7 +3,7 @@
 import { useEffect, useRef } from 'react';
 import { getSurface } from './waveContact';
 
-const symbol = '/assets/img/agento-marca-3d.png';
+const symbol = '/assets/img/agento-marca-3d.webp';
 const width = 1324;
 const height = 1188;
 const nodes = [

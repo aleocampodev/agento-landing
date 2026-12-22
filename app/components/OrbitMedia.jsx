@@ -52,7 +52,7 @@ const examples = {
 
 export function OrbitPhoto({card}){
   const example = examples[card.asset];
-  if (!example) return <img src={card.img} alt="" draggable="false" />;
+  if (!example) return <img src={card.img} alt="" width={280} height={144} loading="lazy" decoding="async" draggable="false" />;
   const [type,first,last]=example;
   return <svg aria-hidden="true" viewBox="0 0 280 144" style={{width:'100%',height:'100%',background:'color-mix(in srgb,var(--card-accent) 10%, white)'}}>
     <rect x="26" y="13" width="228" height="118" fill="white" rx="16"/>

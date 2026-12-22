@@ -1,5 +1,6 @@
 export default function robots() {
-  const base = process.env.SITE_URL ? process.env.SITE_URL.replace(/\/$/, '') : '';
+  const raw = process.env.SITE_URL || (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : '');
+  const base = raw ? raw.replace(/\/$/, '') : '';
   return {
     rules: [
       {

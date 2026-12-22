@@ -163,7 +163,7 @@ export default function ServiceMotion({ id, img }) {
           <g transform="scale(.54 .83) translate(-278 -296)">
             <g className="crystal-column" style={{ '--phase': i ? '-1.65s' : '0s' }}>
               <g clipPath="url(#clip-crystal-prism)">
-                <image href="/assets/img/service-metricas.jpg" width="480" height="360" opacity=".85" />
+                <image href="/assets/img/service-metricas.webp" width="480" height="360" opacity=".85" />
                 <rect className="optical-prism-glint" x="240" y="120" width="38" height="185" fill="url(#prism-glint-grad)" />
               </g>
             </g>

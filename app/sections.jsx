@@ -47,7 +47,7 @@ const CLAY_SERVICES = [
     titleStart: 'Tu negocio en línea ',
     titleAccent: 'listo para convertir en días',
     copy: 'Creamos u ordenamos tu página para que te encuentren en Google e IA y coticen fácil.',
-    img: '/assets/img/service-visibilidad.jpg',
+    img: '/assets/img/service-visibilidad.webp',
     alt: 'Negocio en línea listo para convertir en días',
     bg: '#ecfafc',
     accent: '#007782',
@@ -60,7 +60,7 @@ const CLAY_SERVICES = [
     titleStart: 'Herramientas interactivas que ',
     titleAccent: 'cotizan en 30 segundos',
     copy: 'Tu cliente elige lo que busca, ve el precio real y llega listo al chat.',
-    img: '/assets/img/service-pauta.jpg',
+    img: '/assets/img/service-pauta.webp',
     alt: 'Cotizadores y calculadoras interactivas en 30 segundos',
     bg: '#eef4ff',
     accent: '#0646c2',
@@ -131,7 +131,7 @@ export function Services({ story } = {}) {
               <p>{item.copy}</p>
             </div>
             <div className="ag-clay-media">
-              <img src={item.img} alt={item.alt} className="ag-clay-photo" />
+              <img src={item.img} alt={item.alt} width={480} height={360} loading="lazy" decoding="async" className="ag-clay-photo" />
               {idx === 0 && <OrbLanding />}
               <ServiceMotion id={item.id} img={item.img} />
             </div>

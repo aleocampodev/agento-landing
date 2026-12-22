@@ -19,6 +19,8 @@ const sourceSerif = localFont({
   adjustFontFallback: 'Times New Roman',
 });
 
+const siteUrl = process.env.SITE_URL || (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : '');
+
 export const metadata = {
   title,
   description,
@@ -43,8 +45,8 @@ export const metadata = {
     title,
     description,
   },
-  ...(process.env.SITE_URL && {
-    metadataBase: new URL(process.env.SITE_URL),
+  ...(siteUrl && {
+    metadataBase: new URL(siteUrl),
     alternates: { canonical: '/' }
   })
 };

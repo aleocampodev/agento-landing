@@ -52,7 +52,7 @@ const rings = [
 ];
 const SPHERE_CARDS = rings.flatMap(([lat,items])=>items.map(([asset,title,caption],i)=>({
   id:title,title,asset,caption,lat,lon:TAU*(i+(Math.abs(lat)===.59 ? .5 : 0))/items.length,
-  img:'/assets/img/'+asset+(asset.endsWith('.webp')?'':'.jpg'),color:['#007e89','#174ccc','#7133d9'][i%3],
+  img:'/assets/img/'+asset+(asset.endsWith('.webp')?'':'.webp'),color:['#007e89','#174ccc','#7133d9'][i%3],
 })));
 
 function shortestAngleDiff(from, to) {
@@ -112,7 +112,7 @@ export default function WhyAgentoShowcase() {
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const opening = getSurface(viewport);
     let frame = 0;
-    let near = true;
+    let near = !('IntersectionObserver' in window);
     let width = 800;
     let height = 450;
     let dpr = 1;
@@ -323,11 +323,12 @@ export default function WhyAgentoShowcase() {
       obs = new IntersectionObserver(([entry]) => {
         near = entry.isIntersecting;
         refresh();
-      });
+      }, { rootMargin: '200px 0px' });
       obs.observe(stage);
+    } else {
+      refresh();
     }
     document.addEventListener('visibilitychange', refresh);
-    refresh();
 
     return () => {
       cancelAnimationFrame(frame);

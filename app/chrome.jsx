@@ -8,7 +8,7 @@ export function Header() {
     <header className="mast-wrap">
       <div className="mast shell">
         <a className="brand" href="#inicio" aria-label="Agento, inicio">
-          <img src="/assets/brand/isotipo-color-claro.svg" alt="" className="brand-mark" />
+          <img src="/assets/brand/isotipo-color-claro.svg" alt="" width={28} height={28} className="brand-mark" />
           <span className="brand-word">{"Agento"}</span>
         </a>
         <nav aria-label="Navegación principal">
@@ -33,7 +33,7 @@ export function Footer() {
         <div className="foot-top">
           <div className="foot-about">
             <a className="foot-logo" href="#inicio" aria-label="Agento, volver al inicio">
-              <img alt="Agento" src="/assets/brand/logo-color-oscuro.svg" />
+              <img alt="Agento" src="/assets/brand/logo-color-oscuro.svg" width={132} height={36} loading="lazy" decoding="async" />
             </a>
             <p>
               {"Diseñamos y operamos sistemas comerciales para negocios que arrancan desde cero o buscan vender sin fugas en Colombia."}
@@ -103,7 +103,7 @@ export function Footer() {
         </button>
         <header className="project-intro">
           <div className="project-emblem" aria-hidden="true">
-            <img src="/assets/brand/isotipo-color-claro.svg" alt="" />
+            <img src="/assets/brand/isotipo-color-claro.svg" alt="" width={40} height={40} loading="lazy" decoding="async" />
           </div>
           <h2 id="project-title" tabIndex="-1">
             {"Cuéntanos tu proyecto"}
@@ -152,10 +152,10 @@ export function Footer() {
             </label>
             <textarea id="project-result" rows="5" readOnly />
             <div className="contact-actions">
-              <a className="pill whatsapp-link" target="_blank" rel="noopener noreferrer">
+              <a className="pill whatsapp-link" href="https://wa.me/" target="_blank" rel="noopener noreferrer">
                 {"Enviar por WhatsApp"}
               </a>
-              <a className="call-link" target="_blank" rel="noopener noreferrer">
+              <a className="call-link" href="#contacto" target="_blank" rel="noopener noreferrer">
                 {"Agendar llamada de 15 min"}
               </a>
               <button type="button" className="copy-message">

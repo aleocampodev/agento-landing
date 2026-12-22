@@ -124,15 +124,28 @@ export default function PageWave() {
     }
     function leave() { pointer.active = false; }
     let cleanup;
-    import('./transitionScene').then(({pageCurrent})=>{
-      if(disposed) return;
-      current=pageCurrent(canvas);
-      if (!current) ctx=canvas.getContext('2d');
-      if (!current && !ctx) return;
-      cleanup=listen();
-    });
+    let loaded = false;
+    function boot() {
+      if (loaded || disposed) return;
+      loaded = true;
+      import('./transitionScene').then(({pageCurrent})=>{
+        if(disposed) return;
+        current=pageCurrent(canvas);
+        if (!current) ctx=canvas.getContext('2d');
+        if (!current && !ctx) return;
+        cleanup=listen();
+      });
+    }
+    const observer = new IntersectionObserver((entries) => {
+      if (entries.some((e) => e.isIntersecting)) {
+        observer.disconnect();
+        boot();
+      }
+    }, { rootMargin: '400px 0px' });
+    observer.observe(services);
     return () => {
       disposed=true;
+      observer.disconnect();
       cleanup?.();
       current?.dispose();
     };

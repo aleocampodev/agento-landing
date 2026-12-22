@@ -84,10 +84,17 @@ export function OrbBridge() {
       for (const name of ['pointerleave','pointercancel','pointerup']) {
         intro.addEventListener(name,()=>{target.force=0;},options);
       }
-      let scene, cancelled = false;
-      import('./transitionScene').then(({transitionScene})=>{
-        if (!cancelled) scene=transitionScene(canvas);
-      });
+      let scene, cancelled = false, sceneLoaded = false;
+      const loadScene = () => {
+        if (sceneLoaded || cancelled) return;
+        sceneLoaded = true;
+        import('./transitionScene').then(({transitionScene})=>{
+          if (!cancelled) scene=transitionScene(canvas);
+        });
+      };
+      for (const ev of ['scroll', 'wheel', 'touchstart', 'pointerdown', 'pointermove']) {
+        window.addEventListener(ev, loadScene, { passive: true, once: true, signal: events.signal });
+      }
       const narrow = () => window.innerWidth <= 900;
       // End before the card becomes sticky so the sphere can travel with it.
       function distance() {
