@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import css from './social.module.css';
+import { scrollToLandingPosition } from '../components/SmoothScrollProvider';
 
 const shops = [
   {name:'Casa Niebla', network:'Facebook', category:'Turismo', product:'Cabaña para dos', price:380000, unit:'noche', question:'¿Incluye desayuno?', reply:'Sí, para los dos. ¿Reservamos?', result:'Reserva confirmada'},
@@ -16,6 +17,12 @@ const chapters = [
   ['Cobras.', 'Un enlace de pago le permite completar la compra desde WhatsApp.'],
   ['Confirmas.', 'El cliente recibe la confirmación y sabe qué sigue.'],
 ];
+function documentTop(element) {
+  let top = 0;
+  for (let current = element; current; current = current.offsetParent) top += current.offsetTop;
+  return top;
+}
+
 function Photo({index}){
   return <span className={css.photo} style={{backgroundPosition:index*50+'% center'}} role="img" aria-label={shops[index].product}/>;
 }
@@ -32,13 +39,13 @@ export default function SocialDemo(){
     const reduced=matchMedia('(prefers-reduced-motion: reduce)');
     function update(){
       const distance=el.offsetHeight-el.firstElementChild.offsetHeight;
-      const progress=Math.max(0,Math.min(1,-el.getBoundingClientRect().top/distance));
+      const progress=Math.max(0,Math.min(1,(scrollY-documentTop(el))/Math.max(1,distance)));
       const chapter=Math.min(chapters.length-1,Math.floor(progress*chapters.length));
       setStep(chapter);
       // Each transition spans the boundary between two reading pauses.
       let position=0;
       ['web','chat','quote','pay','done'].forEach((name,i)=>{
-        const t=Math.max(0,Math.min(1,(progress*chapters.length-i-.58)/.84));
+        const t=Math.max(0,Math.min(1,(progress*chapters.length-i-.82)/.36));
         const value=reduced.matches ? Number(chapter>i) : t*t*(3-2*t);
         position+=value;
         el.style.setProperty('--'+name,String(value));
@@ -62,7 +69,7 @@ export default function SocialDemo(){
   function go(i){
     const el=root.current;
     const distance=el.offsetHeight-el.firstElementChild.offsetHeight;
-    window.scrollTo({top:el.getBoundingClientRect().top+scrollY+distance*(i+.5)/chapters.length,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+    scrollToLandingPosition(documentTop(el)+distance*(i+.5)/chapters.length);
   }
   function choose(i){
     select(i);
@@ -137,7 +144,6 @@ export default function SocialDemo(){
               </article>
             })}
           </div>
-          <small className={css.note}>Demostración interactiva</small>
         </div>
       </div>
     </div>

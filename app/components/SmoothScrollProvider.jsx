@@ -2,6 +2,14 @@
 
 import { useEffect } from 'react';
 
+let scrollController = null;
+export function scrollToLandingPosition(top) {
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (scrollController) scrollController.scrollTo(top, { duration: .85, force: true, immediate: reduced });
+  else window.scrollTo({ top, behavior: reduced ? 'instant' : 'smooth' });
+}
+
+
 export default function SmoothScrollProvider() {
   useEffect(() => {
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -34,6 +42,7 @@ export default function SmoothScrollProvider() {
           smoothWheel: true,
           touchMultiplier: 1.35,
         });
+        scrollController = lenis;
         lenis.on('scroll', onScroll);
         raf = (time) => {
           lenis.raf(time * 1000);
@@ -180,6 +189,7 @@ export default function SmoothScrollProvider() {
         mm.revert();
         if (raf) gsap.ticker.remove(raf);
         if (lenis) {
+          if (scrollController === lenis) scrollController = null;
           lenis.off('scroll', onScroll);
           lenis.destroy();
         }
