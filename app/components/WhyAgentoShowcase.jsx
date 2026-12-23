@@ -1,424 +1,290 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
+import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { ease, getSurface } from './waveContact';
 
-import { getSurface, ease } from './waveContact';
-import { OrbitPhoto, Reel } from './OrbitMedia';
+function makeGrain() {
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = 128;
+  const ctx = canvas.getContext('2d');
+  const pixels = ctx.createImageData(128, 128);
+  let seed = 31;
+  for (let i = 0; i < pixels.data.length; i += 4) {
+    seed = seed * 16807 % 2147483647;
+    const value = 116 + seed % 24;
+    pixels.data[i] = pixels.data[i + 1] = pixels.data[i + 2] = value;
+    pixels.data[i + 3] = 255;
+  }
+  ctx.putImageData(pixels, 0, 0);
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
+  texture.repeat.set(4, 2);
+  return texture;
+}
 
-const TAU = Math.PI * 2;
+// Small physical objects represent the four connected services.
+function serviceObject(kind) {
+  const group = new THREE.Group();
+  const add = (geometry, color, x = 0, y = 0, z = 0) => {
+    const mesh = new THREE.Mesh(geometry, new THREE.MeshPhysicalMaterial({
+      color, roughness: .48, metalness: .015, clearcoat: .12,
+      transparent: true, opacity: 0,
+    }));
+    mesh.position.set(x, y, z);
+    mesh.renderOrder = 3;
+    group.add(mesh);
+    return mesh;
+  };
+  const box = (width, height, depth, radius, color, x = 0, y = 0, z = 0) =>
+    add(new RoundedBoxGeometry(width, height, depth, 3, radius), color, x, y, z);
 
-// Staggered latitude rings. Every image has a specific commercial takeaway.
-const rings = [
-  [0, [
-    ['orbit/videos-interactivos.webp','Videos interactivos','En tus videos, el cliente puede elegir qué le interesa y pasar directo a la oferta.'],
-    ['orbit/anuncio-reserva.webp','Del anuncio a la reserva','Quien ve tu cabaña en redes puede consultar fechas sin volver a buscar el alojamiento.'],
-    ['editorial-web','Tu marca, tus activos','El dominio, la web y las cuentas quedan a tu nombre. Si cambias de proveedor, te los llevas.'],
-    ['orbit/respuestas.webp','Respuestas con respaldo','Agento consulta tu catálogo antes de responder sobre precios y disponibilidad.'],
-    ['orbit/aprendizaje.webp','Aprender de cada venta','Cruzamos las dudas del chat con las búsquedas en Google para ajustar tu oferta.'],
-    ['demo-catering.webp','Cotizaciones a medida','Tu cliente elige el menú y el número de invitados. El precio se ajusta al instante.'],
-    ['orbit/equipo.webp','Un solo equipo','Quienes crean el contenido también diseñan lo que pasa después del clic.'],
-    ['service-visibilidad','Cotizar al instante','El cliente calcula el precio con tus reglas antes de escribirte.'],
-  ]],
-  [-1.14, [
-    ['orbit/ventas-pausa.webp','Ventas en pausa','Detectamos qué frenó la compra para retomar la conversación con una respuesta útil.'],
-    ['editorial-pedidos','Sin repetir datos','El producto y la cantidad elegidos en la web llegan contigo a WhatsApp.'],
-    ['orbit/pregunta-clic.webp','La pregunta detrás del clic','Si muchos preguntan por el envío, mostramos el costo antes de que tengan que escribir.'],
-    ['orbit/venta-rastreable.webp','Una venta rastreable','Podemos seguir el recorrido desde la publicación hasta la confirmación del pedido.'],
-  ]],
-  [-.59, [
-    ['orbit/confirmacion.webp','Compra confirmada','Al pagar, el cliente recibe la confirmación en el mismo chat donde hizo su pedido.'],
-    ['orbit/identidad.webp','Una sola voz','La promesa que haces en redes coincide con lo que ofrecen tu web y tu chat.'],
-    ['orbit/video-chat.webp','Del video al chat','Al tocar el reel, el cliente abre WhatsApp con el producto elegido. No necesita explicar qué vio.'],
-    ['orbit/metricas.webp','Más allá de los likes','Un reel puede tener mil vistas. Te mostramos cuántas consultas y pedidos nacieron de él.'],
-    ['orbit/decisiones.webp','Decisiones semanales','Cada semana recibes las dudas que más se repiten y qué cambiaríamos en tu oferta.'],
-    ['orbit/web-medida.webp','Web a tu medida','Diseñamos la página alrededor de cómo vendes, ya sea por reserva, pedido o cotización.'],
-    ['orbit/reservas-chat.webp','Reservas en el chat','Tu cliente elige una fecha y recibe la confirmación en la misma conversación.'],
-  ]],
-  [.59, [
-    ['orbit/mejoras.webp','Mejoras paso a paso','Usamos las preguntas de tus clientes para decidir qué aclarar primero en la web.'],
-    ['orbit/formularios.webp','Menos formularios','Preguntamos solo lo necesario para ofrecer una opción y un precio.'],
-    ['orbit/compra-guiada.webp','Una compra guiada','El cliente puede preguntar por un producto del video y recibir el enlace para comprarlo.'],
-    ['orbit/atencion-nocturna.webp','Mientras descansas','Tu catálogo sigue disponible para consultas por WhatsApp fuera del horario de atención.'],
-    ['orbit/seguimiento-contexto.webp','Seguimiento con contexto','Si una compra se detiene, retomamos la duda que quedó sin resolver.'],
-    ['editorial-why','El siguiente paso','Al confirmar una reserva, enviamos la ubicación y los detalles de llegada en el mismo chat.'],
-    ['mkt-06','Pedidos con horario','Tus clientes eligen cuándo recoger su pedido según la disponibilidad de tu negocio.'],
-  ]],
-  [1.14, [
-    ['orbit/precios.webp','Precios bajo control','Tú defines las tarifas que se usan en las cotizaciones y las respuestas del chat.'],
-    ['orbit/audio.webp','Desde un audio','El cliente puede explicar por voz lo que busca y recibir opciones de tu catálogo.'],
-    ['editorial-canales','Una oferta compartida','Cuando cambia una tarifa, actualizamos la oferta en la web y en el chat.'],
-    ['mkt-12','Una oferta clara','Mostramos qué incluye tu servicio y cuánto cuesta antes de pedir datos de contacto.'],
-  ]],
-];
-const SPHERE_CARDS = rings.flatMap(([lat,items])=>items.map(([asset,title,caption],i)=>({
-  id:title,title,asset,caption,lat,lon:TAU*(i+(Math.abs(lat)===.59 ? .5 : 0))/items.length,
-  img:'/assets/img/'+asset+(asset.endsWith('.webp')?'':'.webp'),color:['#007e89','#174ccc','#7133d9'][i%3],
-})));
-
-function shortestAngleDiff(from, to) {
-  let diff = ((to - from + Math.PI) % TAU) - Math.PI;
-  if (diff < -Math.PI) diff += TAU;
-  return diff;
+  if (kind === 'web') {
+    box(.55, .40, .12, .055, 0x2269dc);
+    box(.43, .24, .035, .025, 0xe4f4ff, 0, -.035, .072);
+    for (let i = 0; i < 3; i++) add(new THREE.SphereGeometry(.018, 10, 8), 0xd0efff, -.18 + i * .06, .133, .07);
+    box(.15, .14, .025, .02, 0x75c9dc, -.105, -.035, .10);
+    box(.18, .026, .025, .008, 0x2269dc, .095, .005, .1);
+    box(.12, .026, .025, .008, 0x8aaeff, .065, -.068, .1);
+  } else if (kind === 'cotizacion') {
+    box(.39, .53, .12, .06, 0x235bc8);
+    box(.27, .13, .035, .025, 0xd9f6f9, 0, .145, .073);
+    for (let row = 0; row < 3; row++) {
+      for (let col = 0; col < 3; col++) {
+        box(.067, .06, .025, .012, row === 2 && col === 2 ? 0x14bac7 : 0xc9defa,
+          (col - 1) * .096, .005 - row * .085, .078);
+      }
+    }
+  } else if (kind === 'atencion') {
+    box(.53, .37, .15, .10, 0x18a69c);
+    const tail = add(new THREE.ConeGeometry(.095, .19, 3), 0x18a69c, -.15, -.20, 0);
+    tail.rotation.z = Math.PI;
+    for (let i = 0; i < 3; i++) {
+      add(new THREE.SphereGeometry(.039, 12, 10), 0xe9ffff, (i - 1) * .13, 0, .085);
+    }
+  } else {
+    box(.54, .075, .21, .025, 0x286f88, 0, -.205);
+    [.18, .31, .44].forEach((height, i) => {
+      box(.115, height, .13, .025, [0x64d1c2, 0x1aada8, 0x1789ae][i],
+        (i - 1) * .16, -.168 + height / 2);
+    });
+  }
+  return group;
 }
 
 export default function WhyAgentoShowcase() {
-  const [activeIdx, setActiveIdx] = useState(0);
-
-  const [expanded,setExpanded] = useState(null);
-  const stageRef = useRef(null);
   const viewportRef = useRef(null);
   const canvasRef = useRef(null);
-  const cardRefs = useRef([]);
-  const ctrlRef = useRef({
-    rotY: 0,
-    rotX: 0.1,
-    velY: 0,
-    velX: 0,
-    targetY: null,
-    targetX: null,
-    dragging: false,
-    lastX: 0,
-    lastY: 0,
-    activeIdx: 0,
-  });
-
-  const focusAgentoCard = (idx) => {
-    const card = SPHERE_CARDS[idx];
-    if (!card) return;
-    setActiveIdx(idx);
-    setExpanded(idx);
-    const c = ctrlRef.current;
-    c.activeIdx = idx;
-    c.targetY = -card.lon;
-    c.targetX = card.lat;
-    c.locked = true;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      c.rotY = c.targetY;
-      c.rotX = c.targetX;
-      c.redraw?.();
-    }
-    c.velY = 0;
-    c.velX = 0;
-  };
 
   useEffect(() => {
-    const stage = stageRef.current;
     const viewport = viewportRef.current;
     const canvas = canvasRef.current;
-    if (!stage || !viewport || !canvas) return;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const opening = getSurface(viewport);
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    let renderer;
+    let scene;
+    let camera;
+    let sphere;
+    let rings;
+    let grain;
     let frame = 0;
-    let near = !('IntersectionObserver' in window);
-    let width = 800;
-    let height = 450;
-    let dpr = 1;
+    let visible = false;
+    let previous = 0;
+    let time = 0;
 
-    function onResize() {
-      // Measure the layout independently of the sphere entrance scale.
-      width = Math.max(1, viewport.clientWidth);
-      height = Math.max(1, viewport.clientHeight);
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = width * dpr;
-      canvas.height = height * dpr;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    function resize() {
+      const width = Math.max(1, viewport.clientWidth);
+      const height = Math.max(1, viewport.clientHeight);
+      const diameter = Math.min(width * .5, height * .61);
+      viewport.style.setProperty('--saturn-diameter', `${diameter}px`);
+      if (!renderer) return;
+      renderer.setSize(width, height, false);
+      camera.left = -width / diameter;
+      camera.right = width / diameter;
+      camera.top = height / diameter;
+      camera.bottom = -height / diameter;
+      camera.updateProjectionMatrix();
     }
 
-    function onPointerDown(e) {
-      if (!viewport.contains(e.target) || e.target.closest('.orbit-reel')) return;
-      const c = ctrlRef.current;
-      c.dragging = true;
-      c.distance = 0;
-      c.targetY = null;
-      c.targetX = null;
-      c.lastX = e.clientX;
-      c.lastY = e.clientY;
-      stage.classList.add('is-dragging');
-    }
+    function init() {
+      if (renderer) return;
+      try {
+        renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+      } catch {
+        return;
+      }
+      renderer.setClearColor(0xffffff, 0);
+      renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = .85;
+      scene = new THREE.Scene();
+      camera = new THREE.OrthographicCamera(-2, 2, 2, -2, .1, 100);
+      camera.position.z = 8;
 
-    function onPointerMove(e) {
-      const c = ctrlRef.current;
-      if (!c.dragging) return;
-      const dx = e.clientX - c.lastX;
-      const dy = e.clientY - c.lastY;
-      c.lastX = e.clientX;
-      c.lastY = e.clientY;
-      c.distance += Math.hypot(dx,dy);
-      if (c.distance < 5) return;
-      if(c.locked) setExpanded(null);
-      c.locked = false;
-      c.rotY += dx * 0.0068;
-      c.rotX = Math.max(-1.22, Math.min(1.22, c.rotX - dy * 0.0048));
-      c.velY = dx * 0.004;
-      c.velX = -dy * 0.0025;
-      if (reduced) tick();
-    }
+      scene.add(new THREE.HemisphereLight(0xf2ffff, 0x63939c, 1.25));
+      const key = new THREE.DirectionalLight(0xffffff, 1.95);
+      key.position.set(-2, 5, 4);
+      scene.add(key);
+      const pink = new THREE.DirectionalLight(0xd9b7ff, .48);
+      pink.position.set(-5, 0, 2);
+      scene.add(pink);
+      const blue = new THREE.DirectionalLight(0x76d9f5, .95);
+      blue.position.set(4, 1, 2);
+      scene.add(blue);
 
-    function onPointerUp() {
-      const c = ctrlRef.current;
-      if (!c.dragging) return;
-      c.dragging = false;
-      stage.classList.remove('is-dragging');
-    }
-
-    stage.addEventListener('pointerdown', onPointerDown);
-    window.addEventListener('pointermove', onPointerMove, { passive: true });
-    window.addEventListener('pointerup', onPointerUp);
-    window.addEventListener('pointercancel', onPointerUp);
-    window.addEventListener('resize', onResize, { passive: true });
-
-    function drawGlobe(cx, cy, R) {
-      ctx.clearRect(0, 0, width, height);
-
-      const sphereGrad = ctx.createRadialGradient(
-        cx - R * 0.25,
-        cy - R * 0.25,
-        R * 0.08,
-        cx,
-        cy,
-        R * 1.06
+      grain = makeGrain();
+      sphere = new THREE.Mesh(
+        new THREE.SphereGeometry(1, 64, 48),
+        new THREE.MeshPhysicalMaterial({
+          color: 0x45b5bd, roughness: .76, metalness: 0, clearcoat: .01,
+          specularIntensity: .3, bumpMap: grain, bumpScale: .005, transparent: true, opacity: 1,
+        })
       );
-      sphereGrad.addColorStop(0, 'rgba(244, 247, 255, 0.85)');
-      sphereGrad.addColorStop(0.68, 'rgba(236, 240, 252, 0.42)');
-      sphereGrad.addColorStop(1, 'rgba(255, 255, 255, 0)');
-      ctx.beginPath();
-      ctx.arc(cx, cy, R * 1.04, 0, TAU);
-      ctx.fillStyle = sphereGrad;
-      ctx.fill();
-
-      ctx.beginPath();
-      ctx.arc(cx, cy, R * 1.01, 0, TAU);
-      ctx.strokeStyle = 'rgba(0, 164, 195, 0.09)';
-      ctx.lineWidth = 1;
-      ctx.stroke();
-
+      scene.add(sphere);
+      // Two fine orbital curves cross in projection. The objects travel along
+      // their actual 3D paths, so the sphere naturally hides them behind it.
+      const satellite = (kind, angle, speed) => ({ mesh: serviceObject(kind), angle, speed });
+      rings = [
+        {
+          radius: 1.58, inclination: 1.19, tilt: .48,
+          satellites: [
+            satellite('web', 2.6, .28),
+            satellite('atencion', -.55, .28),
+          ],
+        },
+        {
+          radius: 1.62, inclination: 1.16, tilt: -.45,
+          satellites: [
+            satellite('cotizacion', .3, -.25),
+            satellite('metricas', 3.45, -.25),
+          ],
+        },
+      ].map(orbit => {
+        const group = new THREE.Group();
+        const line = new THREE.Mesh(
+          new THREE.TorusGeometry(orbit.radius, .0065, 6, 160),
+          new THREE.MeshBasicMaterial({ color: 0x9cbdc9, transparent: true, opacity: 0, depthWrite: false })
+        );
+        group.add(line);
+        for (const { mesh } of orbit.satellites) group.add(mesh);
+        scene.add(group);
+        return { ...orbit, group, line };
+      });
+      resize();
+      viewport.dataset.ready = 'true';
     }
 
-    let lastTime = 0;
-    function tick() {
+    function tick(now) {
       frame = 0;
-      if (!near || document.hidden) return;
-
-      const c = ctrlRef.current;
-
-      const now = performance.now();
-      const dt = Math.min(3,(now-lastTime)/16.67);
-      lastTime = now;
-      const reveal = reduced ? 1 : opening.unfold ?? 1;
-      const ready = reveal >= .995;
-      if (stage.inert === ready) stage.inert = !ready;
-      stage.style.setProperty('--orbit-ready',String(ease(reveal,.73,1)));
-      if (!ready && c.locked) {
-        c.locked=false;
-        c.targetY=null;
-        c.targetX=null;
-        setExpanded(null);
+      if (!visible || document.hidden) {
+        previous = 0;
+        return;
       }
-      if (!c.dragging) {
-        if (c.targetY !== null) {
-          const dy = shortestAngleDiff(c.rotY, c.targetY);
-          const dx = (c.targetX ?? 0.1) - c.rotX;
-          c.rotY += dy * (1-.91**dt);
-          c.rotX += dx * (1-.91**dt);
-          if (Math.abs(dy) < 0.003 && Math.abs(dx) < 0.003) {
-            c.rotY = c.targetY;
-            c.rotX = c.targetX ?? 0.1;
-            c.targetY = null;
-            c.targetX = null;
+      const dt = previous ? Math.min(.05, (now - previous) / 1000) : 0;
+      previous = now;
+      if (!reduced.matches) time += dt;
+      const reveal = reduced.matches ? 1 : opening.unfold ?? 1;
+      const sphereOpacity = ease(reveal, .68, .9);
+      const ringOpacity = ease(reveal, .65, 1);
+      viewport.style.setProperty('--saturn-core', String(sphereOpacity));
+      viewport.style.setProperty('--saturn-rings', String(ringOpacity));
+      if (renderer) {
+        sphere.material.opacity = sphereOpacity;
+        sphere.visible = sphereOpacity > 0;
+        sphere.rotation.y = time * .08;
+        rings.forEach((orbit, i) => {
+          const spread = ease(reveal, .65 + i * .05, .94 + i * .04);
+          orbit.group.visible = spread > 0;
+          orbit.group.scale.setScalar(spread);
+          orbit.line.material.opacity = .65 * spread;
+          orbit.group.rotation.set(
+            orbit.inclination + .06 * Math.sin(time * .24 + i),
+            .08 * Math.sin(time * .20 + i),
+            orbit.tilt + .035 * Math.sin(time * .3 + i),
+            'ZYX'
+          );
+          for (const { mesh, angle, speed } of orbit.satellites) {
+            const phase = angle + time * speed;
+            mesh.position.set(orbit.radius * Math.cos(phase), orbit.radius * Math.sin(phase), 0);
+            // Keep each symbol readable while it travels through depth.
+            const facing = new THREE.Quaternion().setFromEuler(new THREE.Euler(
+              .17 * Math.sin(phase), .42 * Math.sin(phase + .6), .13 * Math.cos(phase)
+            ));
+            mesh.quaternion.copy(orbit.group.quaternion).invert().multiply(facing);
+            mesh.traverse(object => {
+              if (object.isMesh) object.material.opacity = spread;
+            });
           }
-        } else if (ready && !c.locked && !reduced && !c.hovered) {
-          c.rotY += (c.velY + .00155)*dt;
-          c.rotX = Math.max(-1.22, Math.min(1.22, c.rotX + c.velX*dt));
-          c.velY *= .93**dt;
-          c.velX *= .91**dt;
-        }
+        });
+        renderer.render(scene, camera);
       }
-
-      const isMobile = width < 640;
-      const R = isMobile
-        ? Math.min(width * .447, height * .445)
-        : Math.min(width * .42, height * .456);
-
-      const yaw = c.rotY - .62*(1-ease(reveal,.04,.97));
-      const cosY = Math.cos(yaw);
-      const sinY = Math.sin(yaw);
-      const cosX = Math.cos(c.rotX);
-      const sinX = Math.sin(c.rotX);
-
-      canvas.style.opacity = String(ease(reveal,.36,.94));
-      drawGlobe(width / 2, height / 2, R);
-
-      let closestAgento = c.activeIdx;
-      let bestZ = -2;
-
-      for (let i = 0; i < SPHERE_CARDS.length; i++) {
-        const el = cardRefs.current[i];
-        if (!el) continue;
-        const item = SPHERE_CARDS[i];
-
-        const rLat = Math.cos(item.lat);
-        const sx = Math.sin(item.lon) * rLat;
-        const sy = Math.sin(item.lat);
-        const sz = Math.cos(item.lon) * rLat;
-
-        const x1 = sx * cosY + sz * sinY;
-        const z1 = -sx * sinY + sz * cosY;
-        const y2 = sy * cosX - z1 * sinX;
-        const z2 = sy * sinX + z1 * cosX;
-
-        if (z2 > bestZ) {
-          bestZ = z2;
-          closestAgento = i;
-        }
-
-        const depth = (z2 + 1) / 2;
-        // Latitude sets the release order. Longitude staggers neighbours.
-        const delay = .045 + Math.abs(item.lat)*.205 + .075*(1-Math.cos(item.lon));
-        const u = ease(reveal,delay,delay+.54);
-        const travel = u + .045*Math.sin(u*Math.PI*2)*u;
-        const arc = (1-u)*.38;
-        const tx = (x1*Math.cos(arc)-y2*Math.sin(arc))*R*travel;
-        const ty = (x1*Math.sin(arc)+y2*Math.cos(arc))*R*travel;
-        // Keep the neighbouring rows visible around an expanded mobile card.
-        const lift = isMobile ? Math.max(-1,Math.min(1,y2*2))*Math.max(0, height*.43-R*.72) : 0;
-        el.style.setProperty('--row-shift',lift.toFixed(1)+'px');
-        const tiltY = Math.asin(x1)*43;
-        const tiltX = -Math.asin(y2)*43;
-        const facing = Math.max(0,z2);
-        const scale = (.62 + .28*facing + .18*facing**12)*u;
-        el.classList.toggle('is-centered', z2 > .97);
-        const opacity = .035 + .965*Math.min(1, Math.max(0, (z2+.15)/.53));
-
-        el.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0) scale(${scale.toFixed(3)}) rotateY(${tiltY.toFixed(1)}deg) rotateX(${tiltX.toFixed(1)}deg)`;
-        el.style.opacity = (opacity*ease(u,0,.17)).toFixed(3);
-        el.style.zIndex = String(Math.round(depth * 100));
-        el.style.pointerEvents = ready && z2 > -.03 ? 'auto' : 'none';
-      }
-
-      if (ready && !c.locked && closestAgento !== c.activeIdx && c.targetY === null) {
-        c.activeIdx = closestAgento;
-        setActiveIdx(closestAgento);
-      }
-
-      if (!reduced) {
-        frame = requestAnimationFrame(tick);
-      }
+      if (!reduced.matches) frame = requestAnimationFrame(tick);
     }
 
     function refresh() {
       cancelAnimationFrame(frame);
       frame = 0;
-      onResize();
-      if (near && !document.hidden) {
-        frame = requestAnimationFrame(tick);
-      }
+      previous = 0;
+      resize();
+      if (visible && !document.hidden) frame = requestAnimationFrame(tick);
     }
 
-    ctrlRef.current.redraw = refresh;
-    let obs;
-    if ('IntersectionObserver' in window) {
-      obs = new IntersectionObserver(([entry]) => {
-        near = entry.isIntersecting;
-        refresh();
-      }, { rootMargin: '200px 0px' });
-      obs.observe(stage);
-    } else {
+    const resizeObserver = new ResizeObserver(refresh);
+    resizeObserver.observe(viewport);
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      if (visible) init();
       refresh();
-    }
+    }, { rootMargin: '150px 0px' });
+    observer.observe(viewport);
     document.addEventListener('visibilitychange', refresh);
+    reduced.addEventListener('change', refresh);
+    resize();
 
     return () => {
       cancelAnimationFrame(frame);
-      stage.removeEventListener('pointerdown', onPointerDown);
-      window.removeEventListener('pointermove', onPointerMove);
-      window.removeEventListener('pointerup', onPointerUp);
-      window.removeEventListener('pointercancel', onPointerUp);
-      window.removeEventListener('resize', onResize);
+      resizeObserver.disconnect();
+      observer.disconnect();
+      reduced.removeEventListener('change', refresh);
       document.removeEventListener('visibilitychange', refresh);
-      if (obs) obs.disconnect();
+      if (renderer) {
+        sphere.geometry.dispose();
+        sphere.material.dispose();
+        for (const orbit of rings) {
+          orbit.group.traverse(object => {
+            if (object.isMesh) {
+              object.geometry.dispose();
+              object.material.dispose();
+            }
+          });
+        }
+        grain.dispose();
+        renderer.dispose();
+      }
+      delete viewport.dataset.ready;
     };
   }, []);
 
-  function closeCard(){
-    setExpanded(null);
-    ctrlRef.current.locked=false;
-  }
-
-  return (
-    <div className="ag-why-white">
-      <div className="shell">
-        <div className="ag-orbit-stage" onKeyDown={e=>{if(e.key==='Escape') closeCard()}} id="revision" ref={stageRef}>
-          <div className="ag-orbit-tl">
-            <div className="ag-eyebrow">Por qué Agento</div>
-            <h2 id="why-title">
-              Tu contenido y tus ventas, <em>en el mismo equipo.</em>
-            </h2>
-          </div>
-
-          <div className="ag-orbit-tr" aria-hidden="true">
-            <span>Explora la esfera</span>
-            <small>Gira y elige una imagen</small>
-          </div>
-
-          <div
-            className="ag-orbit-viewport"
-            onPointerEnter={e=>{ctrlRef.current.hovered=e.pointerType==="mouse"}}
-            onPointerLeave={()=>{ctrlRef.current.hovered=false}}
-            ref={viewportRef}
-            aria-label="Diferenciales de Agento"
-          >
-            {expanded===0 && <Reel close={closeCard}/>}
-            <canvas className="ag-orbit-globe" ref={canvasRef} aria-hidden="true" />
-            {SPHERE_CARDS.map((card, i) => (
-              <button
-                key={card.id}
-                ref={(el) => {
-                  cardRefs.current[i] = el;
-                }}
-                type="button"
-                className={`ag-orbit-card ${i===activeIdx?'is-focused':''} ${expanded===i?(i===0?'is-playing':'is-open'):''}`}
-                style={{'--card-accent':card.color}}
-                onClick={e=>{
-                  if(e.detail && ctrlRef.current.distance>=5) return;
-                  if(expanded===i) closeCard(); else focusAgentoCard(i);
-                }}
-                aria-expanded={expanded===i}
-                aria-label={expanded===i ? card.title+'. '+card.caption+' Cerrar' : card.title}
-                tabIndex={i===activeIdx?0:-1}
-              >
-                <span className="ag-orbit-photo">
-                  <OrbitPhoto card={card}/>
-                  {i===0 && <span className="reel-icon">▶</span>}
-                </span>
-                {expanded===i && i!==0 && <span className="ag-orbit-info" aria-live="polite">
-                  <strong>{card.title}</strong>
-                  <span>{card.caption}</span>
-                  <i aria-hidden="true">×</i>
-                </span>}
-                {i===activeIdx && <span className="ag-orbit-tag is-agento"><i/>{card.title}</span>}
-              </button>
-            ))}
-          </div>
-
-          <div className="ag-orbit-bottom">
-            <div className="orbit-picks" aria-label="Explorar diferencias">
-              {['Tu marca, tus activos','Del video al chat','Más allá de los likes'].map(title=>{
-                const n=SPHERE_CARDS.findIndex(item=>item.title===title);
-                return <button key={title} aria-pressed={expanded===n} onClick={()=>focusAgentoCard(n)}>{title}</button>
-              })}
-            </div>
-            <div className="ag-orbit-dock">
-              <button type="button" onClick={()=>focusAgentoCard(0)}>▶ Ver reel</button>
-              <button type="button" aria-label="Imagen anterior" onClick={()=>focusAgentoCard((activeIdx+SPHERE_CARDS.length-1)%SPHERE_CARDS.length)}>←</button>
-              <span>{String(activeIdx+1).padStart(2,'0')} / {SPHERE_CARDS.length}</span>
-              <button type="button" aria-label="Imagen siguiente" onClick={()=>focusAgentoCard((activeIdx+1)%SPHERE_CARDS.length)}>→</button>
-            </div>
-          </div>
+  return <div className="ag-why-white ag-saturn">
+    <div className="shell ag-saturn-stage">
+      <div className="ag-orbit-viewport ag-saturn-viewport" ref={viewportRef} aria-hidden="true">
+        <div className="ag-saturn-shadow" />
+        <div className="ag-saturn-fallback">
+          <div className="ag-saturn-body" />
+          <div className="ag-saturn-ring ag-saturn-ring-1" />
+          <div className="ag-saturn-ring ag-saturn-ring-2" />
+          <div className="ag-saturn-satellite ag-saturn-web" />
+          <div className="ag-saturn-satellite ag-saturn-cotizador" />
+          <div className="ag-saturn-satellite ag-saturn-chat" />
+          <div className="ag-saturn-satellite ag-saturn-metrics" />
         </div>
+        <canvas className="ag-saturn-canvas" ref={canvasRef} />
       </div>
+      <header className="ag-saturn-message">
+        <div className="ag-eyebrow">Por qué Agento</div>
+        <h2 id="why-title">Tu negocio, con un equipo <em>que conecta todo.</em></h2>
+      </header>
     </div>
-  );
+  </div>;
 }
