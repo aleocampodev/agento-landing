@@ -1,16 +1,14 @@
 import PageWave from './components/PageWave';
 import ServiceMotion from './components/ServiceMotion';
-import { OrbBridge, OrbLanding } from './components/OrbBridge';
-import AgentoWaveHero from './components/AgentoWaveHero';
+import { OrbLanding, ServiceOrbBridge } from './components/OrbBridge';
+import { DeskScene } from './components/DeskHero';
 import ScrollJourney from './components/ScrollJourney';
 import WhyAgentoShowcase from './components/WhyAgentoShowcase';
 
 export function Hero() {
   return <>
-    <OrbBridge />
-    <section className="intro-stage" aria-labelledby="titular">
-      <div className="intro">
-        <AgentoWaveHero />
+    <section className="desk-intro-stage" aria-labelledby="titular">
+      <div className="intro desk-intro">
         <div className="shell intro-inner">
           <div className="intro-copy">
             <h1 id="titular">
@@ -20,7 +18,7 @@ export function Hero() {
               </em>
             </h1>
             <p>
-              {"¿Estás lanzando tu negocio o ya vendes sin despegar? Ordenamos tu oferta y acompañamos cada consulta hasta la cotización, la reserva o el pedido."}
+              {"Atrae más clientes y convierte sus consultas en ventas."}
             </p>
             <div className="actions">
               <a className="pill" href="#contacto" data-contact="" data-magnetic="">
@@ -35,6 +33,7 @@ export function Hero() {
             </div>
           </div>
         </div>
+        <div className="desk-intro-art"><DeskScene /></div>
       </div>
     </section>
   </>;
@@ -98,6 +97,7 @@ const CLAY_SERVICES = [
 export function Services({ story } = {}) {
   return <>
     <PageWave />
+    <ServiceOrbBridge />
     <section className="ag-clay-section" id="servicios" aria-labelledby="clay-title">
       <header className="shell ag-clay-head">
         <div className="ag-eyebrow">{"Servicios"}</div>

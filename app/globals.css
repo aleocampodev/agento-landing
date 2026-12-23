@@ -826,3 +826,37 @@ h1,h2,h3{letter-spacing:-.038em;text-wrap:balance}
 
 .foot-byline{margin-top:12px;font-size:14px;color:#c6ccde}
 .brand-foot .foot-byline a{text-decoration:underline;text-underline-offset:3px}
+
+/* A close studio composition occupies the opening viewport. */
+.desk-intro-stage{background:#fff;position:relative;z-index:1}
+.desk-intro{display:block;position:relative;isolation:isolate;width:100%;min-height:100svh;margin:0;padding:0;overflow:hidden}
+.desk-intro .intro-inner{position:relative;z-index:2;width:min(37%,700px);text-align:left;margin:0;padding:clamp(112px,17svh,200px) 0 32px 4.4vw;pointer-events:none}
+.desk-intro .intro-copy{pointer-events:auto}
+.desk-intro h1{font-size:clamp(38px,4.15vw,76px);text-wrap:balance}
+.desk-intro h1 em{margin-inline:0;padding-inline:0;text-wrap:balance}
+.desk-intro .intro-copy p{margin-left:0;max-width:48ch;text-wrap:pretty}
+.desk-intro .actions{justify-content:flex-start}
+.desk-intro-art{position:absolute;z-index:1;right:0;bottom:0;width:100%;min-width:0}
+@media(min-width:781px){
+  /* Reserve space below the fixed header for the top of the seated sphere.
+     The image and its WebGL overlay scale together, even on ultrawide screens. */
+  .desk-intro-art{max-width:calc((100svh - 90px) * 1672 / 882)}
+}
+@media(min-width:781px) and (max-aspect-ratio:4/3){
+  .desk-intro-art{width:120%}
+  .desk-intro .intro-inner{width:49%;padding-top:clamp(112px,15svh,165px)}
+}
+@media(min-width:781px) and (max-width:1140px){
+  .desk-intro .actions{gap:9px}
+  .desk-intro .actions a{font-size:13px;padding-inline:15px;min-height:45px}
+}
+@media(max-width:780px){
+  .desk-intro{display:flex;flex-direction:column;justify-content:flex-start;gap:10px;min-height:0;padding:84px 0 0}
+  .desk-intro .intro-inner{width:100%;text-align:center;padding:0 5%;margin:0}
+  .desk-intro h1{font-size:clamp(34px,9vw,52px)}
+  .desk-intro h1 em{margin-inline:auto}
+  .desk-intro .intro-copy p{margin-inline:auto}
+  .desk-intro .actions{justify-content:center}
+  .desk-intro-art{position:relative;right:auto;bottom:auto;width:150%;margin-left:-50%;margin-top:0;align-self:flex-start}
+}
+#como-funciona{scroll-margin-top:clamp(105px,20vw,280px)}

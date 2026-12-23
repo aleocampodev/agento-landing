@@ -1,0 +1,7 @@
+.scene{position:relative;isolation:isolate;width:100%;aspect-ratio:1672/941;margin:0;touch-action:pan-y}
+.desk{display:block;width:100%;height:auto;user-select:none;pointer-events:none}
+.spheres{position:absolute;left:0;top:-20%;width:100%;height:120%;pointer-events:none}
+.replay{position:absolute;inset:0;background:none;border:0;border-radius:12px;width:100%;cursor:pointer}
+.scene:not([data-ready=true]) .replay{display:none}
+.fallbackBall{position:absolute;aspect-ratio:1;border-radius:50%;translate:-50% -50%;background:radial-gradient(circle at 30% 24%,#fff9,var(--ball-color) 33%,color-mix(in srgb,var(--ball-color),#002439 45%) 90%);box-shadow:0 3px 7px #091b3833;pointer-events:none}
+.scene[data-ready=true] .fallbackBall{visibility:hidden}

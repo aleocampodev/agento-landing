@@ -278,3 +278,59 @@ export function OrbBridge() {
 export function OrbLanding() {
   return <span className="bridge-orb orb-dock" aria-hidden="true" />;
 }
+
+// Keep the existing service-card journey independent of the new desk hero.
+export function ServiceOrbBridge() {
+  const stage = useRef(null);
+  const flight = useRef(null);
+  useEffect(() => {
+    const stack = document.querySelector('.ag-clay-stack');
+    const dock = stack?.querySelector('.orb-dock');
+    const orb = flight.current;
+    const canvas = stage.current;
+    if (!dock || !document.querySelector('.ag-journey-svg') || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const card = dock.closest('.ag-clay-card');
+    card.classList.add('orb-active');
+    const journey = serviceJourney(stack, orb, dock);
+    let start = 0;
+    let cancelled = false;
+    let scene;
+    let loading = false;
+    function measure() {
+      start = stack.getBoundingClientRect().top + scrollY - Math.max(80, innerHeight * .20);
+      journey.measure(start);
+    }
+    function tick() {
+      if (scrollY < start) {
+        journey.reset();
+        orb.hidden = true;
+        canvas.style.visibility = 'hidden';
+        return;
+      }
+      if (!loading) {
+        loading = true;
+        import('./transitionScene').then(({ transitionScene }) => {
+          if (!cancelled) scene = transitionScene(canvas);
+        });
+      }
+      const finished = journey.draw(start, scene);
+      canvas.style.visibility = !finished && scene && !scene.context.isContextLost() ? 'visible' : 'hidden';
+    }
+    measure();
+    window.addEventListener('resize', measure);
+    gsap.ticker.add(tick);
+    return () => {
+      cancelled = true;
+      gsap.ticker.remove(tick);
+      window.removeEventListener('resize', measure);
+      journey.dispose();
+      scene?.dispose();
+      card.classList.remove('orb-active');
+      orb.hidden = true;
+    };
+  }, []);
+  return <>
+    <canvas ref={stage} aria-hidden="true" className="transition-scene" />
+    <span ref={flight} hidden aria-hidden="true" className="bridge-orb orb-flight" />
+  </>;
+}
