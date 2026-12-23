@@ -239,6 +239,7 @@ h1,h2,h3{letter-spacing:-.038em;text-wrap:balance}
   font-size:clamp(26px,3.1vw,42px);line-height:1.06;letter-spacing:-.04em;color:var(--ink);
 }
 .ag-clay-copy h3 span{color:var(--clay-accent,var(--blue))}
+.ag-clay-copy [data-orb-adjustment]{white-space:nowrap;color:var(--clay-accent);font-weight:650}
 .ag-clay-copy p{
   max-width:44ch;font-size:clamp(15px,1.15vw,17px);line-height:1.52;color:#3d3f58;
 }
@@ -261,8 +262,8 @@ h1,h2,h3{letter-spacing:-.038em;text-wrap:balance}
 .orb-dock:not(.is-landed){visibility:hidden}
 .bridge-orb{
   border-radius:50%;pointer-events:none;aspect-ratio:1;
-  background:radial-gradient(circle at 34% 28%,#8be8ef 0%,#26bcc9 24%,#0d98a8 62%,#065d6d 88%,#2f9aa8 100%);
-  box-shadow:inset -4px -6px 12px rgba(4,48,60,.36),inset 3px 4px 10px rgba(255,255,255,.35),0 8px 18px rgba(7,30,48,.16);
+  background:radial-gradient(circle at 30% 25%,color-mix(in srgb,#a8dde0,#b9e5e5 calc(var(--planet-mix,0)*100%)) 0%,color-mix(in srgb,#71c5ca,#86cbd0 calc(var(--planet-mix,0)*100%)) 28%,color-mix(in srgb,#47aeb7,#45b5bd calc(var(--planet-mix,0)*100%)) 56%,color-mix(in srgb,#2b7d87,#276f7a calc(var(--planet-mix,0)*100%)) 92%);
+  box-shadow:inset -2px -3px 10px rgba(4,48,60,.12),0 4px 10px rgba(7,30,48,.13);
 }
 .bridge-orb::after{
   content:"";position:absolute;top:88%;left:-16%;width:132%;height:28%;
@@ -271,7 +272,7 @@ h1,h2,h3{letter-spacing:-.038em;text-wrap:balance}
 }
 .transition-scene{position:fixed;inset:0;width:100%;height:100%;visibility:hidden;pointer-events:none;z-index:38}
 .orb-flight{position:fixed;z-index:40;top:0;left:0;width:100px;will-change:transform}
-.orb-dock{left:51.9%;top:67.78%;width:8.333%;translate:-50% -50%}
+.orb-dock{left:52.7%;top:66.1%;width:8.333%;translate:-50% -50%}
 .clay-3d-host{position:relative;width:100%;height:100%;background:#eae4db}
 .clay-3d-fallback,.clay-3d-canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .clay-3d-fallback{object-fit:cover}
@@ -613,60 +614,11 @@ h1,h2,h3{letter-spacing:-.038em;text-wrap:balance}
   /* Scale the measured frame itself so the WebGL ball follows its contents. */
   .ag-clay-media{animation:clay-studio-breathe 12s ease-in-out infinite alternate}
   .ag-clay-card:nth-child(even) .ag-clay-media{animation-delay:-4s}
-  /* Keep the travertine still while the disc and reflected light move. */
-  .ag-clay-media:has(.clay-disc-float){animation:none}
-  .clay-disc-float{animation:disc-spin 4.8s linear infinite;transform-origin:212px 170px}
-  .slice-frosted-lens{
-    transform-origin:212px 170px;
-    transform:rotate(calc(var(--lens-turn,0deg) + var(--glass-x,0)*6deg)) scale(1.022);
-    transition:transform .36s var(--ease);
-  }
-  .clay-window{
-    transform:translateX(calc(108px + var(--arch-light,0)*350px + var(--glass-x,0)*64px));
-    transition:transform .32s var(--ease);
-  }
-  .clay-glint{
-    opacity:.66;
-    transform:translateX(calc(3px + var(--arch-light,0)*46px + var(--glass-x,0)*30px));
-    transition:transform .45s var(--ease);
-  }
-  .optical-lens-glow{
-    opacity:var(--lens-refract,0);
-    transform:translateY(calc(var(--glass-y,0)*14px));
-    transition:opacity .22s ease-out,transform .4s var(--ease);
-  }
-  .clay-reflection{opacity:calc(var(--floor-shadow,0)*.48);mix-blend-mode:screen}
-
-  /* Card 2: Real royal-blue clay dials moving physically in perspective (zero isometric distortion) */
-  .clay-rotor{
-    transform-origin:0 0;
-    rotate:calc(var(--dir)*var(--dial-turn,0deg));
-    animation:rotor-spin 2.1s linear infinite;
-  }
-  .slice-top-dial{
-    transform-origin:238px 70px;
-    transform:translateY(calc(var(--dial-press,0) * 3px)) scale(calc(1 + var(--dial-press,0) * .02));
-    transition:transform .22s var(--ease);
-  }
-
-  .ag-clay-media:has(.wifi-ring){animation:none}
   .ag-clay-card:last-child .ag-clay-media{
     animation:none;
     transform-origin:24% 78%;
     scale:var(--camera-scale,1);
   }
-  .wifi-ring{
-    transform-box:view-box;
-    transform-origin:245px 130px;
-    transition:transform .4s ease-out,filter .4s ease-out;
-  }
-  .signal-active .wifi-ring{
-    transform:scale(1.045);
-    filter:brightness(1.09) saturate(1.12);
-    transition:transform .82s cubic-bezier(.22,.78,.32,1.8) var(--delay),
-               filter .68s cubic-bezier(.22,.78,.32,2) var(--delay);
-  }
-  .optical-led-bloom{mix-blend-mode:screen;opacity:calc(.48 + var(--led-warmth,0) * .52);filter:drop-shadow(0 1px 5px #ffb655);transition:opacity .25s ease-out}
 
   /* Card 4: Real crystal prism solar glint + delicate rainbow caustics gliding across emerald stairs */
   .crystal-column{
@@ -684,11 +636,6 @@ h1,h2,h3{letter-spacing:-.038em;text-wrap:balance}
 @keyframes clay-studio-breathe{
   from{scale:1}
   to{scale:1.022}
-}
-@keyframes rotor-spin{to{transform:rotate(calc(var(--dir)*360deg))}}
-@keyframes disc-spin{
-  from{transform:rotateY(0deg)}
-  to{transform:rotateY(360deg)}
 }
 @keyframes crystal-rise{
   from{transform:scaleY(1.075)}
@@ -860,3 +807,4 @@ h1,h2,h3{letter-spacing:-.038em;text-wrap:balance}
   .desk-intro-art{position:relative;right:auto;bottom:auto;width:150%;margin-left:-50%;margin-top:0;align-self:flex-start}
 }
 #como-funciona{scroll-margin-top:clamp(105px,20vw,280px)}
+

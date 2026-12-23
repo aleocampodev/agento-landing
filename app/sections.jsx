@@ -46,7 +46,7 @@ const CLAY_SERVICES = [
     titleStart: 'Tu negocio en línea ',
     titleAccent: 'listo para convertir en días',
     copy: 'Creamos u ordenamos tu página para que te encuentren en Google e IA y coticen fácil.',
-    img: '/assets/img/service-visibilidad.webp',
+    img: '/assets/img/service-marco.webp',
     alt: 'Negocio en línea listo para convertir en días',
     bg: '#ecfafc',
     accent: '#007782',
@@ -59,7 +59,7 @@ const CLAY_SERVICES = [
     titleStart: 'Herramientas interactivas que ',
     titleAccent: 'cotizan en 30 segundos',
     copy: 'Tu cliente elige lo que busca, ve el precio real y llega listo al chat.',
-    img: '/assets/img/service-pauta.webp',
+    img: '/assets/img/service-cotizador.webp',
     alt: 'Cotizadores y calculadoras interactivas en 30 segundos',
     bg: '#eef4ff',
     accent: '#0646c2',
@@ -72,7 +72,7 @@ const CLAY_SERVICES = [
     titleStart: 'Atiende audios, fotos y citas ',
     titleAccent: 'con tus precios exactos',
     copy: 'Responde 24/7 con tu catálogo aprobado, entiende audios y fotos, y agenda citas al instante.',
-    img: '/assets/img/service-wifi.webp',
+    img: '/assets/img/service-atencion.webp',
     alt: 'Atención 24/7 con catálogo cerrado, audios, fotos y agenda de citas',
     bg: '#f5eeff',
     accent: '#7c2ae8',
@@ -84,7 +84,7 @@ const CLAY_SERVICES = [
     badge: 'Lectura semanal',
     titleStart: 'Descubre qué frena tus ventas ',
     titleAccent: 'y recupera consultas en pausa',
-    copy: 'Cada semana ves las dudas que detuvieron compras y el ajuste exacto para cerrarlas.',
+    copy: <>Cada semana ves las dudas que detuvieron compras y el <span data-orb-adjustment>ajuste exacto</span> para cerrarlas.</>,
     img: '/assets/img/service-stairs.webp',
     alt: 'Resumen semanal de objeciones reales y ajustes de oferta',
     bg: '#ecfdf5',
@@ -113,6 +113,7 @@ export function Services({ story } = {}) {
         {CLAY_SERVICES.map((item, idx) => (
           <article
             key={item.id}
+            id={item.id === 'metricas' ? 'revision' : undefined}
             className="ag-clay-card"
             style={{
               '--i': idx,

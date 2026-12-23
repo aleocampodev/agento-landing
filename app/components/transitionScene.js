@@ -316,7 +316,9 @@ export function transitionScene(canvas) {
   const matte = uniform(0);
   const socketDepth = uniform(0);
   const storyMix = uniform(0);
-  const cyanClay = new THREE.Color(0x1dabb6);
+  const cyanClay = new THREE.Color(0x168b98);
+  const planetCyan = new THREE.Color(0x45b5bd);
+  const planetLight = new THREE.Color(0x83b4fa);
   sphereMat.onBeforeCompile = shader => {
     shader.uniforms.archLight = uniform(archLight);
     shader.uniforms.archMix = archMix;
@@ -355,9 +357,12 @@ export function transitionScene(canvas) {
 
   let w, h, d;
   function ensureViewport() {
-    if (w !== innerWidth || h !== innerHeight) {
-      w = innerWidth;
-      h = innerHeight;
+    // DOM contact points are CSS pixels. The canvas excludes the scrollbar.
+    const width = canvas.clientWidth;
+    const height = canvas.clientHeight;
+    if (w !== width || h !== height) {
+      w = width;
+      h = height;
       shared.viewport.value.set(w, h);
       shared.ratio.value = Math.min(devicePixelRatio, 1.65, Math.sqrt(budget / (w * h)));
       renderer.setPixelRatio(shared.ratio.value);
@@ -453,6 +458,7 @@ export function transitionScene(canvas) {
     // Shear the local axes to compensate for the off-axis projection in the gutter.
     const sx = (x-w*.5)/d, sy = (h*.5-y)/d;
     sphere.position.set((x - w * 0.5) * q, (h * 0.5 - y - r * squash) * q, ballDepth);
+    sphere.rotation.set(0,0,0);
     sphere.scale.setScalar(r * q);
     sphere.scale.x *= 1 + squash * 0.65;
     sphere.scale.y *= 1 - squash;
@@ -485,7 +491,7 @@ export function transitionScene(canvas) {
     ensureViewport();
     const {
       x, y, size, height = 0, squash = 0, opacity = 1,
-      exit = 0, shadow = 1, cardIndex = 0, ledWarmth = 0, clip = 'none',
+      exit = 0, shadow = 1, cardIndex = 0, ledWarmth = 0, clip = 'none', rotation = 0, planetMix = 0,
     } = state;
     const r = Math.max(1, size * 0.5);
     socketDepth.value = state.socketDepth ?? 0;
@@ -498,26 +504,27 @@ export function transitionScene(canvas) {
     aoShadowPlane.visible = visible && shadow > 0.005;
 
     // Match the tactile cyan ceramic finish & warm window light of the studio photographs
-    sphereMat.color.copy(cyanClay).lerp(HERO_CYAN,exit);
-    sphereMat.roughness = 0.64;
-    sphereMat.clearcoat = 0.0;
-    sphereMat.bumpScale = 0.018;
-    sphereMat.envMapIntensity = 0.28;
+    sphereMat.color.copy(cyanClay).lerp(HERO_CYAN,exit).lerp(planetCyan,planetMix);
+    sphereMat.roughness = 0.72;
+    sphereMat.clearcoat = 0.025;
+    sphereMat.bumpScale = 0.006;
+    sphereMat.envMapIntensity = 0.38;
     const idx = Math.max(0, Math.min(CARD_FILLS.length - 1, cardIndex));
-    archMix.value = archLight.image ? .84*(1-exit) : 0;
-    fillLight.color.copy(CARD_FILLS[idx]);
+    archMix.value = 0;
+    fillLight.color.copy(CARD_FILLS[idx]).lerp(planetLight,planetMix);
     if (idx === 2 && ledWarmth > 0) fillLight.color.lerp(LED_WARM, ledWarmth);
-    fillLight.intensity = 0.29 + ledWarmth * 0.36;
-    hemi.intensity = .55;
+    fillLight.intensity = 0.29 + ledWarmth * 0.36 + planetMix * .45;
+    hemi.intensity = .74;
     hemi.groundColor.copy(WARM_GROUND);
     keyLight.color.set('#fff2de');
-    keyLight.intensity = 2.03;
+    keyLight.intensity = 1.25 + planetMix * .65;
     // Warm window sunlight comes from upper-right in the studio clay photos
     keyLight.position.set(540, 680, 370);
 
     const sx = (x - w * 0.5) / d;
     const sy = (h * 0.5 - y) / d;
     sphere.position.set(x - w * 0.5, h * 0.5 - y - r * squash, 0);
+    sphere.rotation.set(0,0,rotation);
     sphere.scale.setScalar(r);
     sphere.scale.x *= 1 + squash * 0.62;
     sphere.scale.y *= 1 - squash;
