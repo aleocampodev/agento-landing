@@ -1,4 +1,4 @@
-import { description, faqItems, facts, legalSources, datePublished, dateModified } from '../site';
+import { description, facts, legalSources, datePublished, dateModified } from '../site';
 
 export function GET(request) {
   const home = new URL('/', process.env.SITE_URL || request.url).href;
@@ -31,9 +31,6 @@ export function GET(request) {
     '- Sin pasarelas de pago: Agento acompaña hasta la cotización, la reserva o el pedido confirmado, sin intermediar ni operar pasarelas de pago.',
     '- Sin promesas de ventas garantizadas: garantizamos infraestructura operando, tiempos claros de entrega y trazabilidad de consultas.',
     '- Sin tarifas publicadas en el sitio: el valor se confirma según el alcance en una llamada de 15 minutos.',
-    '',
-    '## Preguntas frecuentes',
-    ...faqItems.map(item => `- **${item.question}** ${item.answer}`),
     '',
     '## Fuentes normativas oficiales',
     ...legalSources.map(source => `- [${source.label}](${source.href})`),
