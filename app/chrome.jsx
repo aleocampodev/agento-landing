@@ -63,9 +63,6 @@ export function Footer() {
             <a href="#por-que-agento">
               {"Por qué Agento"}
             </a>
-            <a href="#preguntas-frecuentes">
-              {"Preguntas frecuentes"}
-            </a>
             <a href="#contacto" data-contact="">
               {"Hablemos"}
             </a>
