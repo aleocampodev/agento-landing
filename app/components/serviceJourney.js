@@ -34,7 +34,7 @@ function ceramicSettle(u) {
   };
 }
 
-export function serviceJourney(stack, orb, dock) {
+export function serviceJourney(stack, orb, dock, { seatedOnEntry = false } = {}) {
   const cards = [...stack.querySelectorAll('.ag-clay-card')];
   const photos = cards.map(card => card.querySelector('.ag-clay-media'));
   const adjustment = cards.at(-1).querySelector('[data-orb-adjustment]');
@@ -156,9 +156,9 @@ export function serviceJourney(stack, orb, dock) {
   }
 
   function reset() {
+    firstClock(false, 0);
     if (!active) return;
     active = done = onThread = false;
-    firstClock(false, 0);
 
     clearReactions();
     orb.style.removeProperty('clip-path');
@@ -333,7 +333,7 @@ export function serviceJourney(stack, orb, dock) {
             clip = `path("M0 0 H${innerWidth} V${rim} H${cx+rx} A${rx} ${ry} 0 0 1 ${cx-rx} ${rim} H0 Z")`;
           }
           shadow = 1-ease(drop,0,.62);
-          if (source === 0) {
+          if (source === 0 && !seatedOnEntry) {
             const progress = Math.max(firstClock(true), ease(y, stops[0], stops[0] + Math.max(1, restDistance)));
             const entryY = rect.top + 76 * rect.height / 360;
             const fall = landing(progress, Math.max(0, rest.y - entryY + diameter / 2), diameter);
@@ -519,5 +519,10 @@ export function serviceJourney(stack, orb, dock) {
     return false;
   }
 
-  return { measure, draw, reset, dispose: reset };
+  function archTarget() {
+    const rect = photos[0].getBoundingClientRect();
+    return { ...point(rect, archSeat), depth: rect.height * 140 / 360 };
+  }
+
+  return { measure, draw, reset, archTarget, dispose: reset };
 }

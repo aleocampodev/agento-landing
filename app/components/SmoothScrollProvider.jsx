@@ -83,7 +83,7 @@ export default function SmoothScrollProvider() {
         clayCards.forEach((card, idx) => {
           sizes.observe(card);
           const photo = card.querySelector('.ag-clay-media');
-          gsap.fromTo(photo, { y: 18, scale: .965 }, {
+          if (idx > 0) gsap.fromTo(photo, { y: 18, scale: .965 }, {
             y: -3, scale: 1, ease: 'power1.out',
             scrollTrigger: {
               trigger: card, start: 'top bottom', end: 'top 14%', scrub: .55,

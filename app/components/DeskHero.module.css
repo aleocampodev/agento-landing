@@ -5,3 +5,4 @@
 .scene:not([data-ready=true]) .replay{display:none}
 .fallbackBall{position:absolute;aspect-ratio:1;border-radius:50%;translate:-50% -50%;background:radial-gradient(circle at 30% 24%,#fff9,var(--ball-color) 33%,color-mix(in srgb,var(--ball-color),#002439 45%) 90%);box-shadow:0 3px 7px #091b3833;pointer-events:none}
 .scene[data-ready=true] .fallbackBall{visibility:hidden}
+.scene[data-orb-away=true] .fallbackBall:last-of-type{visibility:hidden}

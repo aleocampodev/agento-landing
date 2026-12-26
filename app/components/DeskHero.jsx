@@ -135,6 +135,7 @@ export function DeskScene() {
         accumulator -= physicsStep;
       }
       for (const ball of spheres) {
+        ball.mesh.visible = ball.shadow.visible = !ball.apex || element.dataset.orbAway !== 'true';
         ball.mesh.position.set(ball.x + ball.offset, height - ball.position, 0);
         ball.mesh.rotation.z = ball.rotation;
         const lift = Math.max(0, ball.y - ball.position);
@@ -165,6 +166,12 @@ export function DeskScene() {
     }
     const observer = new ResizeObserver(resize);
     observer.observe(element);
+    const departure = new MutationObserver(() => {
+      // Update in the same paint as the travelling ball on the fixed canvas.
+      if (frame) cancelAnimationFrame(frame);
+      render(performance.now());
+    });
+    departure.observe(element, { attributes: true, attributeFilter: ['data-orb-away'] });
     resize();
     drop(true);
     element.dataset.ready = 'true';
@@ -176,6 +183,7 @@ export function DeskScene() {
       active = false;
       cancelAnimationFrame(frame);
       observer.disconnect();
+      departure.disconnect();
       replay.removeEventListener('click', replayAnimation);
       reduced.removeEventListener('change', replayAnimation);
       delete element.dataset.ready;

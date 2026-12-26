@@ -858,9 +858,19 @@ h1,h2,h3{letter-spacing:-.038em;text-wrap:balance}
  .ag-saturn-message h2{font-size:clamp(30px,8vw,42px)}
 }
 
+/* Keep a viewport of overlap: the services panel covers the pinned desk. */
+.desk-transfer-wave{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;visibility:hidden}
 @media(prefers-reduced-motion:no-preference){
+  .desk-intro-stage::after{content:"";display:block;height:calc(100svh + clamp(720px,145svh,1800px))}
+  .desk-intro{position:sticky;top:min(0px,calc(100svh - var(--desk-hero-height,100svh)))}
+  .desk-intro-art{will-change:transform}
+  .desk-intro .intro-inner{
+    translate:0 calc(-5svh * var(--desk-recede,0));
+    opacity:calc(1 - var(--desk-recede,0));
+  }
   /* Reserve the overlap inside each sticky track so the previous scene
      stays pinned until the incoming panel has covered it completely. */
+  .desk-intro-stage ~ .ag-clay-section,
   .ag-clay-section + #como-funciona,
   #como-funciona + .ag-why-section{margin-top:-100svh}
   .ag-clay-section:has(+ #como-funciona) .ag-clay-stack::after{height:244svh}
@@ -868,5 +878,22 @@ h1,h2,h3{letter-spacing:-.038em;text-wrap:balance}
     position:relative;z-index:3;background:#fff;
     border-radius:clamp(22px,4vw,60px) clamp(22px,4vw,60px) 0 0;
     box-shadow:0 -16px 50px -18px #14245938;
+  }
+
+  .desk-intro-stage ~ .ag-clay-section::before{
+    content:"";position:absolute;inset:0 0 auto;height:120svh;pointer-events:none;
+    z-index:-1;border-radius:clamp(22px,4vw,60px) clamp(22px,4vw,60px) 0 0;
+    background:linear-gradient(white 0 84%,transparent);
+    box-shadow:0 -18px 64px -24px #13245f30;
+  }
+  .desk-intro .intro-inner[inert]{pointer-events:none;visibility:hidden}
+  @media(max-width:780px) and (min-height:650px){
+    .desk-intro .intro-inner,.desk-intro .intro-inner[inert]{opacity:1;visibility:visible}
+    .desk-intro .intro-copy :is(p,.actions){opacity:calc(1 - var(--desk-recede,0))}
+  }
+  .ag-clay-card:first-child .ag-clay-media{animation:none}
+  @media(max-width:780px){
+    .desk-intro-stage ~ .ag-clay-section .ag-clay-head{padding-right:7vw}
+    .desk-intro-stage ~ .ag-clay-section .ag-clay-card:first-child .ag-clay-copy{padding-right:3vw}
   }
 }
