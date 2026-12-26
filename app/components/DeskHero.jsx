@@ -3,15 +3,16 @@
 import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
 import { resetDeskBall, stepDeskBall } from './deskBallPhysics';
+import { seat } from './deskFlight';
 import styles from './DeskHero.module.css';
 
 const width = 1672;
 const height = 941;
 const physicsStep = 1 / 120;
 const nodes = [
-  { x: 770, y: 597, radius: 63, color: 0x006bee },
-  { x: 1234, y: 594, radius: 68, color: 0x8732ff },
-  { x: 1020, y: 137, radius: 78, color: 0x45b5bd, apex: true },
+  { x: 630, y: 383, radius: 51, color: 0x006bee },
+  { x: 991, y: 382, radius: 52, color: 0x8732ff },
+  { ...seat, color: 0x45b5bd, apex: true },
 ];
 
 function makeStudioEnvironment() {
@@ -134,6 +135,7 @@ export function DeskScene() {
         accumulator -= physicsStep;
       }
       for (const ball of spheres) {
+        ball.mesh.visible = ball.shadow.visible = !ball.apex || element.dataset.orbAway !== 'true';
         ball.mesh.position.set(ball.x + ball.offset, height - ball.position, 0);
         ball.mesh.rotation.z = ball.rotation;
         const lift = Math.max(0, ball.y - ball.position);
@@ -164,6 +166,12 @@ export function DeskScene() {
     }
     const observer = new ResizeObserver(resize);
     observer.observe(element);
+    const departure = new MutationObserver(() => {
+      // Update in the same paint as the travelling ball on the fixed canvas.
+      if (frame) cancelAnimationFrame(frame);
+      render(performance.now());
+    });
+    departure.observe(element, { attributes: true, attributeFilter: ['data-orb-away'] });
     resize();
     drop(true);
     element.dataset.ready = 'true';
@@ -175,6 +183,7 @@ export function DeskScene() {
       active = false;
       cancelAnimationFrame(frame);
       observer.disconnect();
+      departure.disconnect();
       replay.removeEventListener('click', replayAnimation);
       reduced.removeEventListener('change', replayAnimation);
       delete element.dataset.ready;
@@ -198,8 +207,8 @@ export function DeskScene() {
     };
   }, []);
 
-  return <div ref={host} className={styles.scene}>
-    <img className={styles.desk} src="/assets/img/hero-escritorio-diagonal.webp" alt="Mesa creativa de Agento con su isotipo, portátil, celular y materiales de marca" width={width} height={height} fetchPriority="high" />
+  return <div ref={host} className={styles.scene} data-desk-scene="">
+    <img className={styles.desk} src="/assets/img/hero-escritorio-completo.webp" alt="Escritorio de Agento con su isotipo, portátil, celular y libreta" width={width} height={height} fetchPriority="high" />
     {nodes.map(node => <span key={node.color} className={styles.fallbackBall} style={{ left: `${node.x / width * 100}%`, top: `${node.y / height * 100}%`, width: `${node.radius * 2 / width * 100}%`, '--ball-color': `#${node.color.toString(16).padStart(6, '0')}` }} />)}
     <canvas ref={canvas} className={styles.spheres} aria-hidden="true" />
     <button className={styles.replay} type="button" aria-label="Repetir la animación de las esferas" />

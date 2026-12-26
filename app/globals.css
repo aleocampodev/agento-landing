@@ -611,6 +611,17 @@ h1,h2,h3{letter-spacing:-.038em;text-wrap:balance}
 .service-motion{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;display:none}
 @media(prefers-reduced-motion:no-preference){
   .service-motion{display:block}
+  .clay-rotor{
+    transform-origin:0 0;
+    rotate:calc(var(--dir) * var(--dial-turn,0deg));
+    animation:dial-spin 2.5s linear infinite;
+  }
+  @keyframes dial-spin{to{transform:rotate(calc(var(--dir) * 360deg))}}
+  .clay-button{
+    transform-origin:238px 65px;
+    transform:translateY(calc(var(--dial-press,0) * 3px));
+    transition:transform .14s ease-out;
+  }
   /* Scale the measured frame itself so the WebGL ball follows its contents. */
   .ag-clay-media{animation:clay-studio-breathe 12s ease-in-out infinite alternate}
   .ag-clay-card:nth-child(even) .ag-clay-media{animation-delay:-4s}
@@ -777,34 +788,39 @@ h1,h2,h3{letter-spacing:-.038em;text-wrap:balance}
 /* A close studio composition occupies the opening viewport. */
 .desk-intro-stage{background:#fff;position:relative;z-index:1}
 .desk-intro{display:block;position:relative;isolation:isolate;width:100%;min-height:100svh;margin:0;padding:0;overflow:hidden}
-.desk-intro .intro-inner{position:relative;z-index:2;width:min(37%,700px);text-align:left;margin:0;padding:clamp(112px,17svh,200px) 0 32px 4.4vw;pointer-events:none}
+.desk-intro .intro-inner{position:relative;z-index:2;width:min(41%,800px);text-align:left;margin:0;padding:clamp(112px,17svh,200px) 0 32px 4.4vw;pointer-events:none}
 .desk-intro .intro-copy{pointer-events:auto}
-.desk-intro h1{font-size:clamp(38px,4.15vw,76px);text-wrap:balance}
-.desk-intro h1 em{margin-inline:0;padding-inline:0;text-wrap:balance}
+.desk-intro h1{font-size:clamp(36px,min(4.15vw,7.45svh),76px);text-wrap:balance}
+.desk-intro h1 em{margin-inline:-.09em 0;padding-inline:.09em;padding-bottom:.12em;line-height:1.16;text-wrap:balance;font-size:1.03em}
 .desk-intro .intro-copy p{margin-left:0;max-width:48ch;text-wrap:pretty}
 .desk-intro .actions{justify-content:flex-start}
-.desk-intro-art{position:absolute;z-index:1;right:0;bottom:0;width:100%;min-width:0}
-@media(min-width:781px){
-  /* Reserve space below the fixed header for the top of the seated sphere.
-     The image and its WebGL overlay scale together, even on ultrawide screens. */
-  .desk-intro-art{max-width:calc((100svh - 90px) * 1672 / 882)}
+/* The desk has one coordinate space for both the close shot and the wide shot. */
+.desk-intro-art{
+  position:absolute;z-index:1;left:66%;translate:-49% 0;
+  top:clamp(94px,calc(50svh - 16vw),30svh);
+  width:min(103vw,calc((100svh - 100px) * 2.83));
+  transform-origin:top left;
+}
+@media(min-width:781px) and (max-aspect-ratio:3/2), (min-width:781px) and (max-height:660px){
+  .desk-intro .intro-copy{
+    background:radial-gradient(ellipse at 24% 75%,white 0 46%,transparent 73%);
+  }
 }
 @media(min-width:781px) and (max-aspect-ratio:4/3){
-  .desk-intro-art{width:120%}
-  .desk-intro .intro-inner{width:49%;padding-top:clamp(112px,15svh,165px)}
+  .desk-intro .intro-inner{width:42%;padding-top:clamp(112px,15svh,165px)}
 }
-@media(min-width:781px) and (max-width:1140px){
+@media(min-width:781px) and (max-width:1200px){
   .desk-intro .actions{gap:9px}
   .desk-intro .actions a{font-size:13px;padding-inline:15px;min-height:45px}
 }
 @media(max-width:780px){
-  .desk-intro{display:flex;flex-direction:column;justify-content:flex-start;gap:10px;min-height:0;padding:84px 0 0}
+  .desk-intro{display:flex;flex-direction:column;justify-content:flex-start;gap:clamp(12px,5svh,60px);min-height:100svh;padding:clamp(83px,13svh,135px) 0 0}
   .desk-intro .intro-inner{width:100%;text-align:center;padding:0 5%;margin:0}
   .desk-intro h1{font-size:clamp(34px,9vw,52px)}
   .desk-intro h1 em{margin-inline:auto}
   .desk-intro .intro-copy p{margin-inline:auto}
   .desk-intro .actions{justify-content:center}
-  .desk-intro-art{position:relative;right:auto;bottom:auto;width:150%;margin-left:-50%;margin-top:0;align-self:flex-start}
+  .desk-intro-art{position:relative;top:auto;left:50%;width:min(138%,calc(100svh + 80px));flex:none;align-self:flex-start}
 }
 #como-funciona{scroll-margin-top:clamp(105px,20vw,280px)}
 
@@ -840,4 +856,44 @@ h1,h2,h3{letter-spacing:-.038em;text-wrap:balance}
  .ag-saturn-message{text-align:center;padding-bottom:20px}
  .ag-saturn-message .ag-eyebrow{justify-content:center}
  .ag-saturn-message h2{font-size:clamp(30px,8vw,42px)}
+}
+
+/* Keep a viewport of overlap: the services panel covers the pinned desk. */
+.desk-transfer-wave{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;visibility:hidden}
+@media(prefers-reduced-motion:no-preference){
+  .desk-intro-stage::after{content:"";display:block;height:calc(100svh + clamp(720px,145svh,1800px))}
+  .desk-intro{position:sticky;top:min(0px,calc(100svh - var(--desk-hero-height,100svh)))}
+  .desk-intro-art{will-change:transform}
+  .desk-intro .intro-inner{
+    translate:0 calc(-5svh * var(--desk-recede,0));
+    opacity:calc(1 - var(--desk-recede,0));
+  }
+  /* Reserve the overlap inside each sticky track so the previous scene
+     stays pinned until the incoming panel has covered it completely. */
+  .desk-intro-stage ~ .ag-clay-section,
+  .ag-clay-section + #como-funciona,
+  #como-funciona + .ag-why-section{margin-top:-100svh}
+  .ag-clay-section:has(+ #como-funciona) .ag-clay-stack::after{height:244svh}
+  .ag-clay-section + #como-funciona{
+    position:relative;z-index:3;background:#fff;
+    border-radius:clamp(22px,4vw,60px) clamp(22px,4vw,60px) 0 0;
+    box-shadow:0 -16px 50px -18px #14245938;
+  }
+
+  .desk-intro-stage ~ .ag-clay-section::before{
+    content:"";position:absolute;inset:0 0 auto;height:120svh;pointer-events:none;
+    z-index:-1;border-radius:clamp(22px,4vw,60px) clamp(22px,4vw,60px) 0 0;
+    background:linear-gradient(white 0 84%,transparent);
+    box-shadow:0 -18px 64px -24px #13245f30;
+  }
+  .desk-intro .intro-inner[inert]{pointer-events:none;visibility:hidden}
+  @media(max-width:780px) and (min-height:650px){
+    .desk-intro .intro-inner,.desk-intro .intro-inner[inert]{opacity:1;visibility:visible}
+    .desk-intro .intro-copy :is(p,.actions){opacity:calc(1 - var(--desk-recede,0))}
+  }
+  .ag-clay-card:first-child .ag-clay-media{animation:none}
+  @media(max-width:780px){
+    .desk-intro-stage ~ .ag-clay-section .ag-clay-head{padding-right:7vw}
+    .desk-intro-stage ~ .ag-clay-section .ag-clay-card:first-child .ag-clay-copy{padding-right:3vw}
+  }
 }

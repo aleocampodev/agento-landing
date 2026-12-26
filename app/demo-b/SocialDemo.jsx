@@ -23,6 +23,13 @@ function documentTop(element) {
   return top;
 }
 
+// The final viewport of overlap belongs to the next section, not a seventh stop.
+function chapterDistance(el) {
+  const next = el.nextElementSibling;
+  const end = next ? Math.min(documentTop(next), documentTop(el) + el.offsetHeight) : documentTop(el) + el.offsetHeight;
+  return end - documentTop(el) - el.firstElementChild.offsetHeight;
+}
+
 function Photo({index}){
   return <span className={css.photo} style={{backgroundPosition:index*50+'% center'}} role="img" aria-label={shops[index].product}/>;
 }
@@ -38,7 +45,7 @@ export default function SocialDemo(){
     const el=root.current;
     const reduced=matchMedia('(prefers-reduced-motion: reduce)');
     function update(){
-      const distance=el.offsetHeight-el.firstElementChild.offsetHeight;
+      const distance=chapterDistance(el);
       const progress=Math.max(0,Math.min(1,(scrollY-documentTop(el))/Math.max(1,distance)));
       const chapter=Math.min(chapters.length-1,Math.floor(progress*chapters.length));
       setStep(chapter);
@@ -68,7 +75,7 @@ export default function SocialDemo(){
   },[]);
   function go(i){
     const el=root.current;
-    const distance=el.offsetHeight-el.firstElementChild.offsetHeight;
+    const distance=chapterDistance(el);
     scrollToLandingPosition(documentTop(el)+distance*(i+.5)/chapters.length);
   }
   function choose(i){

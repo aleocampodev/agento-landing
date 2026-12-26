@@ -1,6 +1,6 @@
 // Photo-Slice Puppet Animation + subtle studio optical reactions aligned to the 480 × 360 clay photographs.
 // Every moving element is 100% real photographed clay/glass pixels — zero cartoon SVGs, zero neon.
-export default function ServiceMotion({ id }) {
+export default function ServiceMotion({ id, img }) {
   if (id === 'visibilidad' || id === 'whatsapp') return null;
 
   if (id === 'pauta') {
@@ -14,6 +14,22 @@ export default function ServiceMotion({ id }) {
              C257 157 207 148 181 155 C158 163 154 177 169 191
              C187 211 209 231 233 240"
         />
+        {/* Spin each photographed face in its local circular plane, keeping
+            the bezels and cast shadows stationary in the original photo. */}
+        {[[139,234,14,19,1], [350,162,10,15,1], [346,239,11,16,-1]].map(([x,y,rx,ry,dir]) => (
+          <g key={x} transform={`translate(${x} ${y}) scale(${rx/ry} 1)`}>
+            <clipPath id={`dial-face-${x}`}><circle r={ry} /></clipPath>
+            <g className="clay-rotor" style={{ '--dir': dir }} clipPath={`url(#dial-face-${x})`}>
+              <image href={img} x={-x} y={-y} width="480" height="360" transform={`scale(${ry/rx} 1)`} />
+              <circle r={ry-3} fill="none" stroke="#bddcff" strokeWidth="2.2" strokeDasharray="16 110" strokeLinecap="round" />
+              <circle cy={6-ry} r="2.4" fill="#092958" stroke="#a3cfff" strokeWidth=".85" />
+            </g>
+          </g>
+        ))}
+        <clipPath id="cube-top-face"><ellipse cx="238" cy="65" rx="17" ry="6" /></clipPath>
+        <g className="clay-button" clipPath="url(#cube-top-face)">
+          <image href={img} width="480" height="360" />
+        </g>
       </svg>
     );
   }

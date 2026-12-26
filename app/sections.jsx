@@ -1,4 +1,3 @@
-import PageWave from './components/PageWave';
 import ServiceMotion from './components/ServiceMotion';
 import { OrbLanding, ServiceOrbBridge } from './components/OrbBridge';
 import { DeskScene } from './components/DeskHero';
@@ -18,7 +17,7 @@ export function Hero() {
               </em>
             </h1>
             <p>
-              {"Atrae más clientes y convierte sus consultas en ventas."}
+              {"Atrae más clientes y convierte tus consultas en ventas."}
             </p>
             <div className="actions">
               <a className="pill" href="#contacto" data-contact="" data-magnetic="">
@@ -96,7 +95,6 @@ const CLAY_SERVICES = [
 
 export function Services({ story } = {}) {
   return <>
-    <PageWave />
     <ServiceOrbBridge />
     <section className="ag-clay-section" id="servicios" aria-labelledby="clay-title">
       <header className="shell ag-clay-head">

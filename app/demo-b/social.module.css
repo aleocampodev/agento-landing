@@ -160,3 +160,8 @@
 /* Reserve a landing lane above the rail, including when the title wraps. */
 .copy :is(.tag,h2){padding-left:34px}
 @media(max-width:840px){.copy h2{font-size:clamp(21px,6vw,31px)}}
+
+/* Keep the last chapter on screen beneath the arriving Why panel. */
+@media(prefers-reduced-motion:no-preference){
+  .track:has(+ :global(.ag-why-section)){height:765svh}
+}

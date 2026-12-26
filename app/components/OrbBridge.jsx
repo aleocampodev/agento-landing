@@ -3,6 +3,7 @@
 import { useEffect, useRef } from 'react';
 import { getSurface, transfer, drawFolds, ease, arriveOnWave } from './waveContact';
 import { serviceJourney } from './serviceJourney';
+import { deskFrame, exitDesk, leaveDesk, waveX } from './deskFlight';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
@@ -279,57 +280,210 @@ export function OrbLanding() {
   return <span className="bridge-orb orb-dock" aria-hidden="true" />;
 }
 
-// Keep the existing service-card journey independent of the new desk hero.
+// The desk, the descending wave, and the service photographs share one orb.
 export function ServiceOrbBridge() {
   const stage = useRef(null);
   const flight = useRef(null);
+  const wave = useRef(null);
   useEffect(() => {
     const stack = document.querySelector('.ag-clay-stack');
     const dock = stack?.querySelector('.orb-dock');
     const orb = flight.current;
     const canvas = stage.current;
-    if (!dock || !document.querySelector('.ag-journey-svg') || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const waveSvg = wave.current;
+    const heroStage = document.querySelector('.desk-intro-stage');
+    const hero = heroStage?.querySelector('.desk-intro');
+    const desk = hero?.querySelector('[data-desk-scene]');
+    const art = desk?.parentElement;
+    const copy = hero?.querySelector('.intro-inner');
+    const services = stack?.closest('.ag-clay-section');
+    const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    if (!dock || !desk || !copy || !services || !document.querySelector('.ag-journey-svg')) return;
     const card = dock.closest('.ag-clay-card');
-    card.classList.add('orb-active');
-    const journey = serviceJourney(stack, orb, dock);
-    let start = 0;
+    const lanes = [...waveSvg.querySelectorAll('path')];
+    const journey = serviceJourney(stack, orb, dock, { seatedOnEntry: true });
+    let start, reveal, travel, pinStart, close, wide, edgeBall, departure;
     let cancelled = false;
     let scene;
     let loading = false;
+    let lastHeroScroll = -1, lastHeroScene;
+
     function measure() {
-      start = stack.getBoundingClientRect().top + scrollY - Math.max(80, innerHeight * .20);
+      lastHeroScroll = -1;
+      const w = hero.clientWidth;
+      const heroHeight = hero.offsetHeight;
+      hero.style.setProperty('--desk-hero-height', `${heroHeight}px`);
+      const panelTop = services.getBoundingClientRect().top + scrollY;
+      // The panel and the sticky stage overlap by one stable viewport.
+      const heroBottom = heroStage.getBoundingClientRect().bottom + scrollY;
+      const h = Math.max(1, heroBottom - panelTop);
+      reveal = panelTop - h;
+      pinStart = Math.max(0, heroHeight - h);
+      travel = Math.max(1, reveal - pinStart);
+      const width = art.offsetWidth;
+      close = { left: art.offsetLeft - width * .49, top: art.offsetTop - pinStart, scale: width / 1672 };
+      const scale = Math.min(w * .935 / 1672, (h - 108) / 941, close.scale * .84);
+      wide = { left: (w - 1672 * scale) / 2, top: 84 + (h - 100 - 941 * scale) * .42, scale };
+      edgeBall = deskFrame(exitDesk, close, wide);
+      departure = pinStart + exitDesk * travel;
+      const stackTop = stack.getBoundingClientRect().top + scrollY;
+      const image = dock.parentElement;
+      const seatHeight = image.offsetTop + dock.offsetTop;
+      // Reserve a downward run into the opening even on short, wide screens.
+      const arrival = Math.max(h * .76, edgeBall.y + edgeBall.size * 2);
+      start = stackTop - Math.max(88, arrival - seatHeight);
       journey.measure(start);
+      waveSvg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+      lanes.forEach((path, i) => {
+        const u = i / (lanes.length - 1) - .5;
+        const spread = Math.min(w * .13, 148);
+        let d = '';
+        for (let j = 0; j <= 72; j++) {
+          const y = h * j / 72;
+          const fold = .62 + .33 * Math.sin(j / 72 * Math.PI * 3 + u * 3);
+          const x = waveX(y, edgeBall, w, h) + u * spread * fold;
+          d += `${j ? 'L' : 'M'}${x.toFixed(2)} ${y.toFixed(2)}`;
+        }
+        path.setAttribute('d', d);
+      });
     }
-    function tick() {
-      if (scrollY < start) {
-        journey.reset();
+    function loadScene() {
+      if (loading) return;
+      loading = true;
+      import('./transitionScene').then(({ transitionScene }) => {
+        if (!cancelled) scene = transitionScene(canvas);
+      }).catch(() => {});
+    }
+    function renderOrb(ball) {
+      const { x, y, size, height = 0, squash = 0, shadow = 0, rotation = 0 } = ball;
+      if (scene && !scene.context.isContextLost()) {
+        orb.hidden = true;
+        scene.paintServiceOrb({ x, y, size, height, squash, shadow, rotation, cardIndex:0 });
+        canvas.style.visibility = 'visible';
+      } else {
+        canvas.style.visibility = 'hidden';
+        orb.hidden = false;
+        orb.style.clipPath = 'none';
+        orb.style.opacity = '1';
+        orb.style.removeProperty('--planet-mix');
+        orb.style.setProperty('--contact', String(shadow * Math.max(0, 1 - height/size)));
+        orb.style.transform = `translate3d(${x}px,${y + squash * size/2}px,0) translate(-50%,-50%) scale(${size/100}) scale(${1+squash*.6},${1-squash})`;
+      }
+    }
+
+    function drawHero(y) {
+      const p = Math.max(0, (y - pinStart) / travel);
+      const flight = Math.max(0, (y - reveal) / Math.max(1, start - reveal));
+      const frame = deskFrame(p, close, wide);
+      const lift = ease(flight, 0, .68) * innerHeight * .085;
+      art.style.transform = `translate3d(${frame.left-close.left}px,${frame.top-close.top-lift}px,0) scale(${frame.scale/close.scale})`;
+      hero.style.setProperty('--desk-recede', String(ease(p, .21, .47)));
+      copy.inert = p >= .47;
+      const away = p > 0;
+      if (desk.dataset.orbAway !== String(away)) desk.dataset.orbAway = String(away);
+      if (!away) {
+        waveSvg.style.visibility = 'hidden';
         orb.hidden = true;
         canvas.style.visibility = 'hidden';
         return;
       }
-      if (!loading) {
-        loading = true;
-        import('./transitionScene').then(({ transitionScene }) => {
-          if (!cancelled) scene = transitionScene(canvas);
-        });
+      loadScene();
+      // The ribbon stays behind the incoming panel. Only the sphere crosses it.
+      const opacity = ease(p, .52, .72) * (1 - ease(flight, 0, .87));
+      waveSvg.style.visibility = opacity > .005 ? 'visible' : 'hidden';
+      waveSvg.style.opacity = String(opacity);
+      if (p <= exitDesk) {
+        renderOrb(frame);
+        return;
       }
+      const target = journey.archTarget();
+      target.y -= start - y;
+      const t = Math.max(0, (y - departure) / Math.max(1, start - departure));
+      renderOrb(leaveDesk(t, edgeBall, hero.clientWidth, innerHeight, target));
+    }
+
+    function tick() {
+      const y = scrollY;
+      if (y < start) {
+        journey.reset();
+        if (y !== lastHeroScroll || scene !== lastHeroScene) {
+          drawHero(y);
+          lastHeroScroll = y;
+          lastHeroScene = scene;
+        }
+        return;
+      }
+      if (lastHeroScroll !== -1) {
+        // Also handle anchor jumps and pages restored below the hero.
+        drawHero(start);
+        lastHeroScroll = -1;
+      }
+      if (desk.dataset.orbAway !== 'true') desk.dataset.orbAway = 'true';
+      waveSvg.style.visibility = 'hidden';
+      loadScene();
       const finished = journey.draw(start, scene);
       canvas.style.visibility = !finished && scene && !scene.context.isContextLost() ? 'visible' : 'hidden';
     }
-    measure();
-    window.addEventListener('resize', measure);
-    gsap.ticker.add(tick);
+    const observer = new ResizeObserver(measure);
+    function syncMotion() {
+      if (!motion.matches) {
+        card.classList.add('orb-active');
+        measure();
+        observer.observe(hero);
+        observer.observe(art);
+        observer.observe(stack);
+        observer.observe(services);
+        window.addEventListener('resize', measure);
+        gsap.ticker.add(tick);
+        return;
+      }
+      gsap.ticker.remove(tick);
+      observer.disconnect();
+      window.removeEventListener('resize', measure);
+      journey.reset();
+      card.classList.remove('orb-active');
+      hero.style.removeProperty('--desk-recede');
+      hero.style.removeProperty('--desk-hero-height');
+      art.style.removeProperty('transform');
+      copy.inert = false;
+      delete desk.dataset.orbAway;
+      orb.hidden = true;
+      canvas.style.visibility = waveSvg.style.visibility = 'hidden';
+    }
+    syncMotion();
+    motion.addEventListener('change', syncMotion);
     return () => {
       cancelled = true;
+      motion.removeEventListener('change', syncMotion);
       gsap.ticker.remove(tick);
+      observer.disconnect();
       window.removeEventListener('resize', measure);
       journey.dispose();
       scene?.dispose();
       card.classList.remove('orb-active');
+      hero.style.removeProperty('--desk-recede');
+      hero.style.removeProperty('--desk-hero-height');
+      art.style.removeProperty('transform');
+      copy.inert = false;
+      delete desk.dataset.orbAway;
       orb.hidden = true;
     };
   }, []);
   return <>
+    <svg ref={wave} aria-hidden="true" className="desk-transfer-wave" preserveAspectRatio="none">
+      <defs>
+        <linearGradient id="desk-wave-ink" x1="0" y1="0" x2="0" y2="1">
+          <stop stopColor="#00c4d4" stopOpacity=".15"/>
+          <stop offset=".45" stopColor="#1298c2" stopOpacity=".9"/>
+          <stop offset="1" stopColor="#6959ec" stopOpacity=".13"/>
+        </linearGradient>
+      </defs>
+      {Array.from({length:25}, (_, i) => (
+        <path key={i} fill="none" stroke="url(#desk-wave-ink)" strokeWidth={i === 12 ? 1.6 : 1.5}
+          strokeLinecap="round" strokeDasharray={i === 12 ? 'none' : '.35 6'}
+          strokeDashoffset={i * 3.7} opacity={1 - Math.abs(i-12) / 13} />
+      ))}
+    </svg>
     <canvas ref={stage} aria-hidden="true" className="transition-scene" />
     <span ref={flight} hidden aria-hidden="true" className="bridge-orb orb-flight" />
   </>;

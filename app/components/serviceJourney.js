@@ -34,7 +34,7 @@ function ceramicSettle(u) {
   };
 }
 
-export function serviceJourney(stack, orb, dock) {
+export function serviceJourney(stack, orb, dock, { seatedOnEntry = false } = {}) {
   const cards = [...stack.querySelectorAll('.ag-clay-card')];
   const photos = cards.map(card => card.querySelector('.ag-clay-media'));
   const adjustment = cards.at(-1).querySelector('[data-orb-adjustment]');
@@ -148,15 +148,17 @@ export function serviceJourney(stack, orb, dock) {
   let active = false, onThread = false;
 
   function clearReactions() {
+    photos[1]?.style.removeProperty('--dial-press');
+    photos[1]?.style.removeProperty('--dial-turn');
     photos[3]?.style.removeProperty('--camera-scale');
     photos[3]?.style.removeProperty('--prism-kiss');
     photos[3]?.style.removeProperty('--caustic-shift');
   }
 
   function reset() {
+    firstClock(false, 0);
     if (!active) return;
     active = done = onThread = false;
-    firstClock(false, 0);
 
     clearReactions();
     orb.style.removeProperty('clip-path');
@@ -292,13 +294,14 @@ export function serviceJourney(stack, orb, dock) {
     let causticShift = 0;
 
     const playhead = advance(y);
-
+    let cubeProgress = playhead >= 2 ? 1 : 0;
     if (playhead < 3) {
       const source = Math.floor(playhead);
       const local = playhead - source;
       // On phones the next photograph enters later, below the card copy.
       const p = innerWidth > 900 ? local : local < .52
         ? local * .36 / .52 : .36 + (local-.52) * .64 / .48;
+      if (source === 1) cubeProgress = p;
       const handoff = source === 2 ? .37 : source === 1 ? .33 : .30;
       const entry = rects[source+1].top;
       const velocity = diameter * 1.6;
@@ -330,7 +333,7 @@ export function serviceJourney(stack, orb, dock) {
             clip = `path("M0 0 H${innerWidth} V${rim} H${cx+rx} A${rx} ${ry} 0 0 1 ${cx-rx} ${rim} H0 Z")`;
           }
           shadow = 1-ease(drop,0,.62);
-          if (source === 0) {
+          if (source === 0 && !seatedOnEntry) {
             const progress = Math.max(firstClock(true), ease(y, stops[0], stops[0] + Math.max(1, restDistance)));
             const entryY = rect.top + 76 * rect.height / 360;
             const fall = landing(progress, Math.max(0, rest.y - entryY + diameter / 2), diameter);
@@ -473,6 +476,11 @@ export function serviceJourney(stack, orb, dock) {
       }
     }
 
+    // Align the button press and dial rotation to the same local clock as the ball.
+    const pressure = Math.sin(Math.PI * ease(cubeProgress, .19, .38));
+    const turn = Math.max(0, (cubeProgress - .34) / .66);
+    photos[1]?.style.setProperty('--dial-press', pressure.toFixed(3));
+    photos[1]?.style.setProperty('--dial-turn', `${(turn * 210).toFixed(1)}deg`);
     photos[3]?.style.setProperty('--prism-kiss', prismKiss.toFixed(3));
     photos[3]?.style.setProperty('--caustic-shift', `${causticShift.toFixed(1)}px`);
 
@@ -511,5 +519,10 @@ export function serviceJourney(stack, orb, dock) {
     return false;
   }
 
-  return { measure, draw, reset, dispose: reset };
+  function archTarget() {
+    const rect = photos[0].getBoundingClientRect();
+    return { ...point(rect, archSeat), depth: rect.height * 140 / 360 };
+  }
+
+  return { measure, draw, reset, archTarget, dispose: reset };
 }
