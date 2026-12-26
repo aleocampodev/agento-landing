@@ -315,7 +315,8 @@ export function ServiceOrbBridge() {
       hero.style.setProperty('--desk-hero-height', `${heroHeight}px`);
       const panelTop = services.getBoundingClientRect().top + scrollY;
       // The panel and the sticky stage overlap by one stable viewport.
-      const h = heroStage.offsetHeight - panelTop;
+      const heroBottom = heroStage.getBoundingClientRect().bottom + scrollY;
+      const h = Math.max(1, heroBottom - panelTop);
       reveal = panelTop - h;
       pinStart = Math.max(0, heroHeight - h);
       travel = Math.max(1, reveal - pinStart);
@@ -372,7 +373,7 @@ export function ServiceOrbBridge() {
 
     function drawHero(y) {
       const p = Math.max(0, (y - pinStart) / travel);
-      const flight = Math.max(0, (y - reveal) / (start - reveal));
+      const flight = Math.max(0, (y - reveal) / Math.max(1, start - reveal));
       const frame = deskFrame(p, close, wide);
       const lift = ease(flight, 0, .68) * innerHeight * .085;
       art.style.transform = `translate3d(${frame.left-close.left}px,${frame.top-close.top-lift}px,0) scale(${frame.scale/close.scale})`;
@@ -397,7 +398,7 @@ export function ServiceOrbBridge() {
       }
       const target = journey.archTarget();
       target.y -= start - y;
-      const t = (y - departure) / (start - departure);
+      const t = Math.max(0, (y - departure) / Math.max(1, start - departure));
       renderOrb(leaveDesk(t, edgeBall, hero.clientWidth, innerHeight, target));
     }
 

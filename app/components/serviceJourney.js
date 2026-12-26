@@ -148,8 +148,8 @@ export function serviceJourney(stack, orb, dock, { seatedOnEntry = false } = {})
   let active = false, onThread = false;
 
   function clearReactions() {
-    photos[1].style.removeProperty('--dial-press');
-    photos[1].style.removeProperty('--dial-turn');
+    photos[1]?.style.removeProperty('--dial-press');
+    photos[1]?.style.removeProperty('--dial-turn');
     photos[3]?.style.removeProperty('--camera-scale');
     photos[3]?.style.removeProperty('--prism-kiss');
     photos[3]?.style.removeProperty('--caustic-shift');
@@ -479,8 +479,8 @@ export function serviceJourney(stack, orb, dock, { seatedOnEntry = false } = {})
     // Align the button press and dial rotation to the same local clock as the ball.
     const pressure = Math.sin(Math.PI * ease(cubeProgress, .19, .38));
     const turn = Math.max(0, (cubeProgress - .34) / .66);
-    photos[1].style.setProperty('--dial-press', pressure.toFixed(3));
-    photos[1].style.setProperty('--dial-turn', `${(turn * 210).toFixed(1)}deg`);
+    photos[1]?.style.setProperty('--dial-press', pressure.toFixed(3));
+    photos[1]?.style.setProperty('--dial-turn', `${(turn * 210).toFixed(1)}deg`);
     photos[3]?.style.setProperty('--prism-kiss', prismKiss.toFixed(3));
     photos[3]?.style.setProperty('--caustic-shift', `${causticShift.toFixed(1)}px`);
 
