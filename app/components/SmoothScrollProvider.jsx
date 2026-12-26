@@ -60,29 +60,24 @@ export default function SmoothScrollProvider() {
         }
       });
       const stackCtx = gsap.context(() => {
-        const pairs = [
-          ['#como-funciona', '.ag-why-section', 0.96, 0.36],
-          ['.ag-why-section', '.brand-foot', 0.94, 0.32],
-        ];
-
-        pairs.forEach(([prevSel, nextSel, targetScale, targetOpacity]) => {
-          const prevEl = document.querySelector(prevSel);
-          const nextEl = document.querySelector(nextSel);
-          if (!prevEl || !nextEl) return;
-
-          gsap.to(prevEl, {
-            scale: targetScale,
-            opacity: targetOpacity,
+        // Only the pinned story recedes. Keep the section and its anchors
+        // in document coordinates, and let the footer scroll normally.
+        const story = document.getElementById('como-funciona');
+        const why = document.querySelector('.ag-why-section');
+        if (story && why) {
+          gsap.to(story.firstElementChild, {
+            scale: .96,
+            opacity: .36,
             transformOrigin: 'center bottom',
             ease: 'none',
             scrollTrigger: {
-              trigger: nextEl,
+              trigger: why,
               start: 'top bottom',
               end: 'top 15%',
-              scrub: 0.45,
+              scrub: .45,
             },
           });
-        });
+        }
 
         const clayCards = gsap.utils.toArray('.ag-clay-card');
         clayCards.forEach((card, idx) => {
